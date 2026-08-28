@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plan de Fuerza + Funcional</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#14171A;
+    --surface:#1D2126;
+    --surface2:#23282E;
+    --line:#33393F;
+    --chalk:#EDEAE3;
+    --grey:#9A9C97;
+    --rust:#C1552C;
+    --rust-dim:#8C3D1F;
+    --moss:#5C8A6A;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--chalk);
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:16px;
+    line-height:1.5;
+    padding-bottom:80px;
+  }
+  ::selection{background:var(--rust); color:var(--chalk);}
+  img{max-width:100%; display:block;}
+
+  .display{
+    font-family:'Anton', sans-serif;
+    font-weight:400;
+    letter-spacing:0.01em;
+    text-transform:uppercase;
+  }
+  .mono{
+    font-family:'IBM Plex Mono', monospace;
+    font-variant-numeric:tabular-nums;
+  }
+  .wrap{max-width:760px; margin:0 auto; padding:0 20px;}
+
+  /* HEADER */
+  header{padding:36px 0 28px; border-bottom:1px solid var(--line);}
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px; letter-spacing:0.14em; color:var(--rust);
+    text-transform:uppercase; margin:0 0 10px;
+  }
+  h1.title{font-size:clamp(38px, 9vw, 58px); line-height:0.92; margin:0 0 6px; color:var(--chalk);}
+  .subtitle{color:var(--grey); font-size:15px; margin:0 0 22px; max-width:46ch;}
+  .profile-row{display:flex; flex-wrap:wrap; gap:8px;}
+  .chip{
+    font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--grey);
+    border:1px solid var(--line); border-radius:3px; padding:5px 9px; white-space:nowrap;
+  }
+  .chip b{color:var(--chalk); font-weight:600;}
+
+  /* NAV */
+  .quicknav{
+    display:flex; gap:6px; overflow-x:auto; margin-top:22px; padding-bottom:2px; scrollbar-width:none;
+  }
+  .quicknav::-webkit-scrollbar{display:none;}
+  .qn{
+    font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:var(--grey);
+    border:1px solid var(--line); border-radius:20px; padding:6px 12px; white-space:nowrap;
+    text-decoration:none; flex-shrink:0;
+  }
+  .qn:hover{color:var(--chalk); border-color:var(--grey);}
+
+  /* WEEKLY BAR */
+  .rack{margin:18px 0 0; border:1px solid var(--line); background:var(--surface); border-radius:4px; padding:16px 18px 18px;}
+  .rack-head{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px;}
+  .rack-label{font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.12em; text-transform:uppercase; color:var(--grey);}
+  .rack-count{font-family:'IBM Plex Mono', monospace; font-size:13px; color:var(--chalk);}
+  .bar-track{position:relative; display:flex; align-items:center; height:34px;}
+  .bar-track::before{content:""; position:absolute; left:0; right:0; top:50%; height:6px; transform:translateY(-50%); background:var(--surface2); border-radius:3px;}
+  .plate{
+    position:relative; z-index:1; flex:1; height:34px; margin:0 3px; border-radius:3px;
+    background:var(--surface2); border:1px solid var(--line); display:flex; align-items:center; justify-content:center;
+    font-family:'IBM Plex Mono', monospace; font-size:12px; font-weight:600; color:var(--grey); cursor:pointer;
+    transition:background .15s, border-color .15s, color .15s;
+  }
+  .plate:first-child{margin-left:0;} .plate:last-child{margin-right:0;}
+  .plate.done{background:var(--rust); border-color:var(--rust); color:var(--chalk);}
+
+  /* SECTION */
+  section{padding:32px 0; border-bottom:1px solid var(--line);}
+  .sec-head{display:flex; align-items:baseline; gap:10px; margin-bottom:16px;}
+  .sec-num{font-family:'IBM Plex Mono', monospace; font-size:13px; color:var(--rust);}
+  h2.sec-title{font-size:22px; margin:0; letter-spacing:0.01em;}
+  .sec-note{color:var(--grey); font-size:13.5px; margin:-6px 0 16px;}
+
+  /* NUTRITION STAT GRID */
+  .stat-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:4px; overflow:hidden;}
+  .stat{background:var(--surface); padding:16px 10px; text-align:center;}
+  .stat .num{font-family:'IBM Plex Mono', monospace; font-size:22px; font-weight:600; color:var(--chalk); display:block;}
+  .stat .lbl{font-size:11px; color:var(--grey); text-transform:uppercase; letter-spacing:0.06em; margin-top:4px; display:block;}
+  @media (max-width:520px){.stat-grid{grid-template-columns:repeat(2,1fr);}}
+
+  ul.notes{margin:16px 0 0; padding:0; list-style:none;}
+  ul.notes li{padding:10px 0 10px 18px; border-top:1px solid var(--line); position:relative; font-size:14.5px; color:var(--chalk);}
+  ul.notes li:first-child{border-top:none;}
+  ul.notes li::before{content:"—"; position:absolute; left:0; color:var(--rust);}
+
+
+  /* WARMUP LIST */
+  ol.warmup{counter-reset:w; list-style:none; margin:0; padding:0;}
+  ol.warmup li{counter-increment:w; display:flex; gap:14px; padding:11px 0; border-top:1px solid var(--line); align-items:baseline;}
+  ol.warmup li:first-child{border-top:none;}
+  ol.warmup li::before{content:counter(w, decimal-leading-zero); font-family:'IBM Plex Mono', monospace; color:var(--rust); font-size:13px; flex-shrink:0; width:22px;}
+
+  /* DAY TABS */
+  .tabbar{display:flex; gap:6px; overflow-x:auto; padding-bottom:2px; margin-bottom:22px; scrollbar-width:none;}
+  .tabbar::-webkit-scrollbar{display:none;}
+  .tab{
+    font-family:'IBM Plex Mono', monospace; font-size:12.5px; color:var(--grey); background:var(--surface);
+    border:1px solid var(--line); border-radius:3px; padding:9px 13px; white-space:nowrap; cursor:pointer; flex-shrink:0;
+  }
+  .tab b{color:var(--chalk); font-weight:600; margin-right:6px;}
+  .tab.active{background:var(--rust); border-color:var(--rust); color:var(--chalk);}
+  .tab.active b{color:var(--chalk);}
+
+  .day-panel{display:none;}
+  .day-panel.active{display:block;}
+  .day-focus{font-size:12px; color:var(--rust); font-family:'IBM Plex Mono', monospace; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:4px;}
+  h3.day-title{font-size:24px; margin:0 0 6px;}
+  .day-sub{font-size:13.5px; color:var(--grey); margin:0 0 18px;}
+
+  .day-warmup{background:var(--surface); border:1px solid var(--line); border-radius:5px; padding:14px 16px; margin-bottom:22px;}
+  .day-warmup .wu-head{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px;}
+  .day-warmup .wu-label{font-family:'IBM Plex Mono', monospace; font-size:10.5px; letter-spacing:0.1em; text-transform:uppercase; color:var(--rust);}
+  .wu-shuffle-btn{
+    font-family:'IBM Plex Mono', monospace; font-size:10.5px; color:var(--chalk);
+    background:var(--surface2); border:1px solid var(--line); border-radius:20px; padding:5px 12px 5px 9px; cursor:pointer;
+    display:inline-flex; align-items:center; gap:6px; white-space:nowrap; flex-shrink:0;
+  }
+  .wu-shuffle-btn svg{width:12px; height:12px; flex-shrink:0; transition:transform .35s ease;}
+  .wu-shuffle-btn:hover{border-color:var(--rust); color:var(--rust);}
+  .wu-shuffle-btn:active svg{transform:rotate(180deg);}
+  ol.day-warmup-list{counter-reset:w; list-style:none; margin:0; padding:0;}
+  ol.day-warmup-list li{counter-increment:w; display:flex; gap:12px; padding:7px 0; align-items:baseline; font-size:13.5px;}
+  ol.day-warmup-list li::before{content:counter(w, decimal-leading-zero); font-family:'IBM Plex Mono', monospace; color:var(--grey); font-size:11.5px; flex-shrink:0; width:20px;}
+
+  .block-label{font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:var(--moss); margin:22px 0 10px;}
+
+  /* EXERCISE CARD */
+  .ex-list{display:flex; flex-direction:column; gap:8px;}
+  .ex-card{background:var(--surface); border:1px solid var(--line); border-radius:5px; overflow:hidden;}
+  .ex-head{display:flex; align-items:center; gap:10px; padding:12px 12px;}
+  .ex-check{
+    appearance:none; -webkit-appearance:none; width:19px; height:19px; min-width:19px;
+    border:1px solid var(--grey); border-radius:3px; cursor:pointer; position:relative; background:transparent;
+  }
+  .ex-check:checked{background:var(--moss); border-color:var(--moss);}
+  .ex-check:checked::after{content:""; position:absolute; left:6px; top:3px; width:4px; height:8px; border:solid var(--chalk); border-width:0 2px 2px 0; transform:rotate(45deg);}
+  .ex-main{flex:1; min-width:0; cursor:pointer;}
+  .ex-name{font-size:14.5px; color:var(--chalk); font-weight:500;}
+  .ex-variant-tag{
+    display:inline-block; font-family:'IBM Plex Mono', monospace; font-size:9.5px; letter-spacing:0.06em;
+    color:var(--moss); border:1px solid var(--moss); border-radius:2px; padding:1px 5px; margin-left:7px; vertical-align:1px; text-transform:uppercase;
+  }
+  .ex-reps{font-family:'IBM Plex Mono', monospace; font-size:13px; color:var(--chalk); white-space:nowrap; flex-shrink:0;}
+  .ex-chevron{
+    width:22px; height:22px; flex-shrink:0; display:flex; align-items:center; justify-content:center;
+    color:var(--grey); cursor:pointer; transition:transform .2s;
+    font-size:11px;
+  }
+  .ex-card.open .ex-chevron{transform:rotate(180deg); color:var(--rust);}
+
+  .ex-detail{display:none; border-top:1px solid var(--line); padding:14px 12px 16px;}
+  .ex-card.open .ex-detail{display:block;}
+  .ex-detail-grid{display:grid; grid-template-columns:96px 1fr; gap:12px;}
+  @media (max-width:420px){.ex-detail-grid{grid-template-columns:1fr;}}
+  .ex-thumb{width:96px; height:96px; border-radius:4px; overflow:hidden; background:#000; border:1px solid var(--line); position:relative; cursor:zoom-in;}
+  .ex-thumb img, .ex-thumb video{width:100%; height:100%; object-fit:cover;}
+  .ex-thumb::after{
+    content:"⤢"; position:absolute; right:3px; bottom:3px; width:16px; height:16px; line-height:16px; text-align:center;
+    font-size:10px; color:#fff; background:rgba(0,0,0,.55); border-radius:3px; pointer-events:none;
+  }
+
+  /* ---------------- LIGHTBOX (ampliar imagen/video del ejercicio) ---------------- */
+  .lightbox-overlay{
+    display:none; position:fixed; inset:0; z-index:200; background:rgba(0,0,0,.88);
+    align-items:center; justify-content:center; padding:24px; cursor:zoom-out;
+  }
+  .lightbox-overlay.active{display:flex;}
+  .lightbox-overlay img, .lightbox-overlay video{
+    max-width:min(92vw, 640px); max-height:88vh; width:auto; height:auto;
+    object-fit:contain; border-radius:6px; box-shadow:0 10px 40px rgba(0,0,0,.6);
+  }
+  .lightbox-hint{position:absolute; top:16px; left:50%; transform:translateX(-50%); font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--grey); letter-spacing:0.05em;}
+  .ex-credit{font-size:8.5px; color:#5f6469; margin-top:4px; max-width:96px;}
+  .ex-credit a{color:#5f6469;}
+  .how-label{font-family:'IBM Plex Mono', monospace; font-size:10.5px; letter-spacing:0.08em; text-transform:uppercase; color:var(--grey); margin-bottom:6px;}
+  ol.how-steps{margin:0 0 12px; padding-left:18px;}
+  ol.how-steps li{font-size:13.5px; color:var(--chalk); margin-bottom:4px; line-height:1.45;}
+  .ex-techlink{font-size:11.5px; color:var(--rust); text-decoration:none;}
+  .ex-techlink:hover{text-decoration:underline;}
+  .variant-label{font-family:'IBM Plex Mono', monospace; font-size:10.5px; letter-spacing:0.08em; text-transform:uppercase; color:var(--grey);}
+  .variant-label-row{display:flex; justify-content:space-between; align-items:center; gap:10px; margin:12px 0 6px; flex-wrap:wrap;}
+  .variant-shuffle-btn{padding:4px 10px 4px 8px; font-size:9.5px;}
+  .variant-shuffle-btn svg{width:10px; height:10px;}
+  .day-head-row{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;}
+  .variant-chips{display:flex; flex-wrap:wrap; gap:6px;}
+  .variant-chip{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--chalk);
+    background:var(--surface2); border:1px solid var(--line); border-radius:20px; padding:6px 12px; cursor:pointer;
+  }
+  .variant-chip.active{background:var(--rust); border-color:var(--rust); color:var(--chalk);}
+  .variant-chip .vc-tag{color:var(--grey); font-size:9.5px; display:block;}
+  .variant-chip.active .vc-tag{color:rgba(255,255,255,.75);}
+  .advanced-flag{color:#C1552C; font-size:9.5px; margin-left:4px;}
+
+  .day-note{font-size:13px; color:var(--grey); margin-top:16px; padding:10px 12px; background:var(--surface); border-left:2px solid var(--rust); border-radius:0 3px 3px 0;}
+
+  /* PROGRESS LOG (per exercise) */
+  .log-box{margin-top:14px; padding-top:12px; border-top:1px dashed var(--line);}
+  .log-label{font-family:'IBM Plex Mono', monospace; font-size:10.5px; letter-spacing:0.08em; text-transform:uppercase; color:var(--moss); margin-bottom:8px;}
+  .log-row{display:flex; gap:8px; align-items:center; flex-wrap:wrap;}
+  .log-input{
+    width:72px; background:var(--surface2); border:1px solid var(--line); border-radius:3px; color:var(--chalk);
+    font-family:'IBM Plex Mono', monospace; font-size:13px; padding:7px 8px;
+  }
+  .log-input:focus{outline:none; border-color:var(--moss);}
+  .log-input-lbl{font-size:11px; color:var(--grey); margin-right:-4px;}
+  .log-save-btn{
+    font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:var(--chalk); background:var(--moss);
+    border:none; border-radius:3px; padding:8px 12px; cursor:pointer;
+  }
+  .log-save-btn:active{transform:scale(0.97);}
+  .log-history{margin-top:10px; display:flex; flex-direction:column; gap:4px;}
+  .log-entry{font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:var(--grey); display:flex; gap:8px;}
+  .log-entry b{color:var(--chalk);}
+  .log-hint{margin-top:8px; font-size:12px; color:var(--rust); background:rgba(193,85,44,0.1); padding:8px 10px; border-radius:3px;}
+  .log-hint.good{color:var(--moss); background:rgba(92,138,106,0.12);}
+
+  /* PROGRESS SECTION (peso corporal + análisis de fuerza/ritmo) */
+  .progress-block{margin-bottom:28px;}
+  .progress-block:last-child{margin-bottom:0;}
+  .progress-block-head{display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:10px;}
+  .progress-block-title{font-size:16px; margin:0; color:var(--chalk);}
+  .bw-stat-grid{margin:14px 0;}
+  .sparkline-wrap{margin-top:6px;}
+  .sparkline-svg{width:100%; height:64px; display:block;}
+  .sparkline-svg .spark-baseline{stroke:var(--line); stroke-width:1;}
+  .sparkline-svg .spark-line{stroke:var(--rust); stroke-width:2; fill:none; stroke-linecap:round; stroke-linejoin:round;}
+  .sparkline-svg .spark-dot{fill:var(--rust);}
+  .sparkline-svg .spark-label{fill:var(--chalk); font-family:'IBM Plex Mono', monospace; font-size:10px;}
+  .sparkline-empty{font-size:12.5px; color:var(--grey); padding:10px 0;}
+  .bw-history{margin-top:10px; display:flex; flex-direction:column; gap:4px; max-height:150px; overflow-y:auto;}
+
+  .analysis-list{display:flex; flex-direction:column; gap:1px; background:var(--line); border:1px solid var(--line); border-radius:4px; overflow:hidden; margin-top:4px;}
+  .analysis-item{background:var(--surface); padding:10px 12px; display:flex; align-items:center; gap:10px;}
+  .analysis-icon{font-size:15px; flex-shrink:0; width:18px; text-align:center; color:var(--grey);}
+  .analysis-name{font-size:13.5px; color:var(--chalk); font-weight:600;}
+  .analysis-detail{font-size:11.5px; color:var(--grey); font-family:'IBM Plex Mono', monospace; margin-top:2px;}
+  .analysis-item.good .analysis-icon{color:var(--moss);}
+  .analysis-item.good .analysis-detail{color:var(--moss);}
+  .analysis-item.attn .analysis-icon{color:var(--rust);}
+
+  /* TIME LOG (circuits) */
+  .timelog-box{margin-top:14px; background:var(--surface); border:1px solid var(--line); border-radius:4px; padding:14px 16px;}
+  .timelog-label{font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:var(--moss); margin-bottom:10px;}
+  .timelog-row{display:flex; gap:8px; align-items:center; flex-wrap:wrap;}
+
+  /* CUSTOM BUILDER */
+  .muscle-picker{display:flex; flex-wrap:wrap; gap:7px; margin-bottom:18px;}
+  .muscle-chip{
+    font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--chalk); background:var(--surface);
+    border:1px solid var(--line); border-radius:20px; padding:8px 14px; cursor:pointer; user-select:none;
+  }
+  .muscle-chip.active{background:var(--rust); border-color:var(--rust);}
+  .builder-empty{color:var(--grey); font-size:13.5px; padding:20px 0;}
+  .builder-toggle-row{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;}
+
+  /* JOINT CARE */
+  .care-grid{display:grid; gap:12px;}
+  .care-item{display:flex; gap:12px; padding:14px; background:var(--surface); border:1px solid var(--line); border-radius:4px;}
+  .care-mark{font-family:'IBM Plex Mono', monospace; color:var(--rust); font-size:13px; flex-shrink:0;}
+  .care-text{font-size:14px; color:var(--chalk);}
+  .care-text b{color:var(--rust);}
+
+  footer{padding:28px 0 10px; color:var(--grey); font-size:12.5px; line-height:1.6;}
+  footer .reset-btn{
+    display:inline-block; margin-top:14px; font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--grey);
+    border:1px solid var(--line); padding:8px 12px; border-radius:3px; cursor:pointer; background:transparent;
+  }
+  footer .reset-btn:hover{border-color:var(--rust); color:var(--rust);}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow">Ficha de entrenamiento — 31 años · Intermedio</p>
+    <h1 class="title display">Fuerza<br>+ Funcional</h1>
+    <p class="subtitle">Recomposición corporal: perder grasa y ganar músculo en simultáneo. 5 días de gimnasio y un día 100% funcional.</p>
+    <div class="profile-row">
+      <span class="chip"><b>92 kg</b> · 175 cm</span>
+      <span class="chip">Gimnasio completo</span>
+      <span class="chip">Trabajo sedentario</span>
+    </div>
+
+    <div class="quicknav">
+      <a class="qn" href="#nutricion">Nutrición</a>
+      <a class="qn" href="#calentamiento">Calentamiento</a>
+      <a class="qn" href="#rutina">Rutina</a>
+      <a class="qn" href="#constructor">A medida</a>
+      <a class="qn" href="#cuidado">Articulaciones</a>
+    </div>
+
+    <div class="rack">
+      <div class="rack-head">
+        <span class="rack-label">Semana en curso</span>
+        <span class="rack-count mono"><span id="doneCount">0</span>/5 días</span>
+      </div>
+      <div class="bar-track" id="weekBar">
+        <div class="plate" data-day="1"><span>D1</span></div>
+        <div class="plate" data-day="2"><span>D2</span></div>
+        <div class="plate" data-day="3"><span>D3</span></div>
+        <div class="plate" data-day="4"><span>D4</span></div>
+        <div class="plate" data-day="5"><span>D5</span></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- NUTRICION -->
+  <section id="nutricion">
+    <div class="sec-head">
+      <span class="sec-num mono">01</span>
+      <h2 class="sec-title display">Nutrición diaria</h2>
+    </div>
+    <div class="stat-grid">
+      <div class="stat"><span class="num mono">2,475</span><span class="lbl">kcal / día</span></div>
+      <div class="stat"><span class="num mono">190g</span><span class="lbl">Proteína</span></div>
+      <div class="stat"><span class="num mono">70g</span><span class="lbl">Grasas</span></div>
+      <div class="stat"><span class="num mono">275g</span><span class="lbl">Carbohidratos</span></div>
+    </div>
+    <ul class="notes">
+      <li>Prioriza proteína magra: pollo, res magra, huevo, claras, proteína en polvo, legumbres.</li>
+      <li>Sin lácteos (mala digestión): usa alternativas vegetales o proteína aislada sin lactosa.</li>
+      <li>Evita tomate crudo y pescado cocido/sudado — prueba pescado a la plancha, horneado o frito.</li>
+      <li>Reevalúa cada 1-2 semanas. Si no baja la grasa, resta 100-150 kcal adicionales.</li>
+    </ul>
+  </section>
+
+  <!-- CALENTAMIENTO -->
+  <section id="calentamiento">
+    <div class="sec-head">
+      <span class="sec-num mono">02</span>
+      <h2 class="sec-title display">Calentamiento</h2>
+    </div>
+    <p class="sec-note">El calentamiento cambia según el tipo de día — empuje/tirón, piernas o funcional — para activar justo lo que vas a entrenar. Lo verás al abrir cada día en la sección "Rutina semanal" de abajo.</p>
+  </section>
+
+  <!-- RUTINA -->
+  <section id="rutina">
+    <div class="sec-head">
+      <span class="sec-num mono">03</span>
+      <h2 class="sec-title display">Rutina semanal</h2>
+    </div>
+    <p class="sec-note">Toca un ejercicio para ver cómo se hace o cambiarlo por una alternativa. Marca la casilla al completarlo.</p>
+    <div class="tabbar" id="tabbar"></div>
+    <div id="dayPanels"></div>
+  </section>
+
+  <!-- CONSTRUCTOR PERSONALIZADO -->
+  <section id="constructor">
+    <div class="sec-head">
+      <span class="sec-num mono">04</span>
+      <h2 class="sec-title display">Entreno a medida</h2>
+    </div>
+    <p class="sec-note">Elige uno o más músculos y arma tu propia sesión con ejercicios reales de la base de datos. Cada uno se puede cambiar por otra variante igual que en la rutina semanal.</p>
+    <div class="muscle-picker" id="musclePicker"></div>
+    <div class="muscle-picker" id="equipPicker" style="margin-top:8px;"></div>
+    <div id="builderResults"></div>
+  </section>
+
+  <!-- CUIDADO ARTICULAR -->
+  <section id="cuidado">
+    <div class="sec-head">
+      <span class="sec-num mono">05</span>
+      <h2 class="sec-title display">Cuidado articular</h2>
+    </div>
+    <div class="care-grid">
+      <div class="care-item"><span class="care-mark mono">→</span><span class="care-text">Puedes saltar, hacer burpees completos y ejercicios de impacto con normalidad — tu rodilla y hombro los toleran bien la mayoría de los días.</span></div>
+      <div class="care-item"><span class="care-mark mono">→</span><span class="care-text">Calienta rodilla y hombro <b>5-10 min</b> antes de cada sesión de todas formas, es buena práctica general.</span></div>
+      <div class="care-item"><span class="care-mark mono">→</span><span class="care-text">Si un día puntual sientes <b>molestia</b> (no solo fatiga), ese día cambia a la variante de menor impacto — no hace falta evitarla siempre.</span></div>
+    </div>
+  </section>
+
+  <section id="progreso">
+    <div class="sec-head">
+      <span class="sec-num mono">06</span>
+      <h2 class="sec-title display">Progreso</h2>
+    </div>
+    <p class="sec-note">Registra tu peso corporal una vez por semana. El resto de esta sección se arma solo, a partir de lo que ya vas registrando en cada ejercicio (peso) y en los circuitos funcionales (tiempo).</p>
+
+    <div class="progress-block">
+      <div class="progress-block-head">
+        <h3 class="progress-block-title">Peso corporal</h3>
+      </div>
+      <div class="log-row">
+        <span class="log-input-lbl">kg</span>
+        <input type="number" class="log-input" id="bwInput" placeholder="0" min="0" step="0.1">
+        <button class="log-save-btn" id="bwSaveBtn">Guardar registro de esta semana</button>
+      </div>
+      <div class="stat-grid bw-stat-grid" id="bwStats"></div>
+      <div class="sparkline-wrap" id="bwChart"></div>
+      <div class="bw-history" id="bwHistory"></div>
+    </div>
+
+    <div class="progress-block">
+      <div class="progress-block-head">
+        <h3 class="progress-block-title">Ganancia de fuerza</h3>
+      </div>
+      <div id="strengthAnalysis" class="analysis-list"></div>
+    </div>
+
+    <div class="progress-block">
+      <div class="progress-block-head">
+        <h3 class="progress-block-title">Ritmo y resistencia (funcional)</h3>
+      </div>
+      <div id="paceAnalysis" class="analysis-list"></div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Esta ficha es una guía general basada en principios de entrenamiento de fuerza y nutrición. Ajusta según cómo responda tu cuerpo. Si el dolor de rodilla u hombro empeora o se vuelve constante, consulta a un fisioterapeuta o médico deportivo antes de continuar. Diagramas musculares: Wikimedia Commons, licencia CC BY-SA / dominio público. Fotos y gifs animados de ejercicios: <b>© Gym visual — <a href="https://gymvisual.com/" target="_blank" rel="noopener" style="color:inherit;">gymvisual.com</a></b>, usados vía <a href="https://github.com/hasaneyldrm/exercises-dataset" target="_blank" rel="noopener" style="color:inherit;">hasaneyldrm/exercises-dataset</a>.</p>
+    <button class="reset-btn" id="resetBtn">Reiniciar todo el progreso guardado</button>
+  </footer>
+
+</div>
+
+<!-- Lightbox: click en cualquier foto/gif de ejercicio lo amplía; click en cualquier parte
+     de la pantalla (overlay o el propio medio) lo vuelve a cerrar. -->
+<div class="lightbox-overlay" id="lightboxOverlay">
+  <div class="lightbox-hint">Toca en cualquier parte para cerrar</div>
+  <div id="lightboxContent"></div>
+</div>
+
+<!-- Config opcional de medios locales (imágenes/videos propios). Si el archivo no existe,
+     la página funciona igual con los diagramas musculares de respaldo. -->
+<script src="media-config.js"></script>
+<!-- Catálogo ampliado (1324 ejercicios de exercises-dataset, generado por
+     generate_dataset_catalog.py). Opcional: si no existe, "Entreno a medida" sigue
+     funcionando solo con los ejercicios de la rutina semanal. -->
+<script src="dataset-catalog.js"></script>
+
+<script>
+/* ---------------- MUSCLE IMAGES (Wikimedia Commons / Anatomography BodyParts3D — CC-BY-SA, distintas de Gym Visual) ----------------
+   En vez de intentar representar el movimiento exacto (que fallaba y se repetía sin sentido),
+   mostramos el músculo real que trabaja el ejercicio. Si dos ejercicios distintos aparecen con
+   la misma imagen es porque de verdad entrenan el mismo músculo — no es un error. */
+const MUSCLE_IMG = {
+  pectorals: {src:"https://commons.wikimedia.org/wiki/Special:FilePath/PectoralisMajor.gif", credit:"Wikimedia Commons (CC BY-SA 4.0)", url:"https://commons.wikimedia.org/wiki/File:PectoralisMajor.gif", label:"Pectoral (pecho)"},
+  deltoids:  {src:"https://commons.wikimedia.org/wiki/Special:FilePath/Deltoid_muscle_animation.gif", credit:"Wikimedia Commons — Anatomography (CC BY-SA 2.1jp)", url:"https://commons.wikimedia.org/wiki/File:Deltoid_muscle_animation.gif", label:"Deltoides (hombro)"},
+  triceps:   {src:"https://commons.wikimedia.org/wiki/Special:FilePath/Triceps_brachii_muscle_-_animation02.gif", credit:"Wikimedia Commons — Anatomography (CC BY-SA 2.1jp)", url:"https://commons.wikimedia.org/wiki/File:Triceps_brachii_muscle_-_animation02.gif", label:"Tríceps"},
+  biceps:    {src:"https://commons.wikimedia.org/wiki/Special:FilePath/Biceps_brachii_muscle_-_animation01.gif", credit:"Wikimedia Commons — Anatomography (CC BY-SA 2.1jp)", url:"https://commons.wikimedia.org/wiki/File:Biceps_brachii_muscle_-_animation01.gif", label:"Bíceps"},
+  lats:      {src:"https://commons.wikimedia.org/wiki/Special:FilePath/Latissimus_dorsi_muscle_animation.gif", credit:"Wikimedia Commons — Anatomography (CC BY-SA 2.1jp)", url:"https://commons.wikimedia.org/wiki/File:Latissimus_dorsi_muscle_animation.gif", label:"Dorsal ancho (espalda)"},
+  quadriceps:{src:"https://commons.wikimedia.org/wiki/Special:FilePath/Quadriceps_3D.gif", credit:"Wikimedia Commons", url:"https://commons.wikimedia.org/wiki/Category:Quadriceps_femoris_muscles", label:"Cuádriceps"},
+  hamstrings:{src:"https://commons.wikimedia.org/wiki/Special:FilePath/Dedliftnorm1.jpg", credit:"Wikimedia Commons (CC BY-SA 4.0)", url:"https://commons.wikimedia.org/wiki/File:Dedliftnorm1.jpg", label:"Isquiotibiales"},
+  glutes:    {src:"https://commons.wikimedia.org/wiki/Special:FilePath/Gluteus_all.gif", credit:"Wikimedia Commons", url:"https://commons.wikimedia.org/wiki/Category:Gluteal_muscles", label:"Glúteo"},
+  calves:    {src:"https://commons.wikimedia.org/wiki/Special:FilePath/Gastrocnemius_muscle_-_animation.gif", credit:"Wikimedia Commons — Anatomography (CC BY-SA 2.1jp)", url:"https://commons.wikimedia.org/wiki/File:Gastrocnemius_muscle_-_animation.gif", label:"Pantorrilla (gastrocnemio)"},
+  abs:       {src:"https://commons.wikimedia.org/wiki/Special:FilePath/Rectus_abdominis_muscle.jpg", credit:"Wikimedia Commons", url:"https://commons.wikimedia.org/wiki/File:Rectus_abdominis_muscle.jpg", label:"Abdomen (recto abdominal)"},
+  lumbar:    {src:"https://commons.wikimedia.org/wiki/Special:FilePath/Roman_chair_(hyperextension)_animation.gif", credit:"Wikimedia Commons (CC BY-SA 4.0)", url:"https://commons.wikimedia.org/wiki/File:Roman_chair_(hyperextension)_animation.gif", label:"Zona lumbar (erectores)"},
+  functional:{src:"https://commons.wikimedia.org/wiki/Special:FilePath/Burpee.gif", credit:"Wikimedia Commons (CC BY-SA 4.0)", url:"https://commons.wikimedia.org/wiki/File:Burpee.gif", label:"Cuerpo completo / cardio"},
+  upperback: {src:"https://commons.wikimedia.org/wiki/Special:FilePath/Trapezius_muscle_back2.png", credit:"Wikimedia Commons", url:"https://commons.wikimedia.org/wiki/Category:Trapezius_muscle", label:"Espalda alta (trapecio/romboides)"},
+  forearms:  {src:"https://commons.wikimedia.org/wiki/Special:FilePath/Forearm_muscles_anterior.png", credit:"Wikimedia Commons", url:"https://commons.wikimedia.org/wiki/Category:Muscles_of_the_forearm", label:"Antebrazo"},
+  traps:     {src:"https://commons.wikimedia.org/wiki/Special:FilePath/Trapezius_muscle_back2.png", credit:"Wikimedia Commons", url:"https://commons.wikimedia.org/wiki/Category:Trapezius_muscle", label:"Trapecio"},
+  adductors: {src:"https://commons.wikimedia.org/wiki/Special:FilePath/Adductor_longus.png", credit:"Wikimedia Commons", url:"https://commons.wikimedia.org/wiki/Category:Adductor_muscles_of_the_hip", label:"Aductores"},
+  abductors: {src:"https://commons.wikimedia.org/wiki/Special:FilePath/Gluteus_medius.png", credit:"Wikimedia Commons", url:"https://commons.wikimedia.org/wiki/Category:Abductor_muscles_of_the_hip", label:"Abductores"}
+};
+/* Nota: estas 5 claves nuevas (upperback, forearms, traps, adductors, abductors) solo
+   alimentan el catálogo ampliado del dataset (dataset-catalog.js) — cada uno de esos 1324
+   ejercicios ya trae su propio gif real, así que esta imagen de respaldo casi nunca se ve
+   (solo si el gif local fallara al cargar). */
+
+/* ---------------- WARM-UP BANK — organizado por el mismo músculo que se usa en la rutina ----------------
+   Cada día toma su calentamiento de los músculos que realmente va a trabajar, igual que las
+   imágenes de MUSCLE_IMG. El botón "Cambiar calentamiento" vuelve a muestrear de este banco. */
+const WARMUP_BANK = {
+  pectorals: [
+    "Flexión de pecho lenta e incompleta (medio rango) — 8 reps",
+    "Apertura de brazos con banda ligera — 12 reps",
+    "Círculos de brazo grandes, adelante y atrás — 10 c/sentido",
+    "Palmada al pecho cruzando brazos (activación) — 10 reps"
+  ],
+  deltoids: [
+    "Rotación de hombro con palo o toalla (dislocaciones) — 10 reps",
+    "Círculos de hombro hacia atrás — 10 c/lado",
+    "Elevación lateral sin peso, rango completo — 15 reps",
+    "Rotación de brazo tipo molino — 10 c/sentido"
+  ],
+  triceps: [
+    "Extensión de tríceps sin peso, rango completo — 12 reps",
+    "Círculos de brazo pequeños — 10 c/sentido",
+    "Estiramiento dinámico de tríceps (codo arriba) — 8 c/lado"
+  ],
+  biceps: [
+    "Curl sin peso, rango completo — 12 reps",
+    "Rotación de muñeca — 10 c/sentido",
+    "Estiramiento dinámico de antebrazo — 8 c/lado"
+  ],
+  lats: [
+    "Dead hang (colgarte de la barra, sin jalar) — 20-30 seg",
+    "Remo con banda elástica ligera — 12-15 reps",
+    "Retracción escapular (apretar omóplatos) — 15 reps",
+    "Círculos de brazo grandes hacia atrás — 10 reps"
+  ],
+  quadriceps: [
+    "Sentadilla con peso corporal — 12 reps",
+    "Balanceo de pierna al frente y atrás (leg swing) — 10 c/lado",
+    "Zancada dinámica sin peso — 8 por pierna",
+    "Sentadilla con pausa de 2 seg abajo — 8 reps"
+  ],
+  hamstrings: [
+    "Peso muerto rumano sin peso (bisagra de cadera) — 10 reps",
+    "Balanceo de pierna al frente y atrás — 10 c/lado",
+    "Toque de punta de pie alternado (buenos días dinámico) — 10 reps"
+  ],
+  glutes: [
+    "Puente de glúteo (activación) — 12 reps",
+    "Balanceo de pierna de lado a lado — 10 c/lado",
+    "Patada de glúteo hacia atrás — 10 c/lado"
+  ],
+  calves: [
+    "Elevación de talones sin peso — 15 reps",
+    "Círculos de tobillo — 10 c/lado",
+    "Saltos pequeños en el sitio — 15 reps"
+  ],
+  abs: [
+    "Plancha corta de activación — 15-20 seg",
+    "Rotación de tronco de pie, brazos cruzados — 10 c/lado",
+    "Dead bug lento (activación) — 6 c/lado"
+  ],
+  lumbar: [
+    "Gato-camello (movilidad de columna) — 8 reps",
+    "Bird dog lento (activación) — 6 c/lado",
+    "Rotación de cadera de pie — 8 c/lado"
+  ],
+  functional: [
+    "Jumping jacks — 30 seg",
+    "Rodillas altas caminando — 15-20 pasos",
+    "Inchworm (camina con manos hasta plancha y vuelve) — 5-6 reps",
+    "Talones al glúteo caminando — 15-20 pasos"
+  ]
+};
+
+const MUSCLE_LABEL_ES = {
+  pectorals:"pecho", deltoids:"hombro", triceps:"tríceps", biceps:"bíceps", lats:"espalda",
+  quadriceps:"cuádriceps", hamstrings:"isquios", glutes:"glúteo", calves:"pantorrilla",
+  abs:"abdomen", lumbar:"zona lumbar", functional:"cuerpo completo"
+};
+
+/* Músculos que realmente se entrenan cada día — mismos tags que usan los ejercicios abajo */
+const DAY_MUSCLES = {
+  "1": ["pectorals","deltoids","triceps","functional"],
+  "2": ["lats","deltoids","biceps","lumbar"],
+  "3": ["quadriceps","hamstrings","glutes","calves"],
+  "4": ["deltoids","biceps","triceps"],
+  "5": ["functional","quadriceps","abs","lumbar"]
+};
+
+const WARMUP_LABELS = {
+  "1":"Calentamiento — Empuje", "2":"Calentamiento — Tirón", "3":"Calentamiento — Piernas",
+  "4":"Calentamiento — Brazos y Hombros", "5":"Calentamiento — Funcional"
+};
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1; i>0; i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+/* Arma el pool de un día (movimientos de todos sus músculos, con la etiqueta del músculo) y
+   muestrea 5-6 al azar, intentando cubrir varios músculos distintos en vez de repetir uno solo. */
+function sampleWarmup(day){
+  const muscles = DAY_MUSCLES[day];
+  const pool = [];
+  muscles.forEach(m=>{
+    shuffle(WARMUP_BANK[m]).forEach(text=>pool.push({text, muscle:m}));
+  });
+  const target = Math.min(6, Math.max(5, muscles.length + 2));
+  // primero 1 de cada músculo (variedad garantizada), luego rellena al azar
+  const picked = [];
+  const byMuscle = {};
+  muscles.forEach(m=>{ byMuscle[m] = shuffle(WARMUP_BANK[m]); });
+  let round = 0;
+  while(picked.length < target){
+    let addedAny = false;
+    for(const m of muscles){
+      if(picked.length >= target) break;
+      const arr = byMuscle[m];
+      if(arr[round]){ picked.push({text:arr[round], muscle:m}); addedAny = true; }
+    }
+    round++;
+    if(!addedAny) break;
+  }
+  return shuffle(picked);
+}
+
+let WARMUP_STATE = {}; // { day: [{text,muscle}, ...] }
+
+function warmupListHTML(items){
+  return items.map(i=>`<li>${i.text} <span style="color:var(--grey); font-size:11px;">(${MUSCLE_LABEL_ES[i.muscle]})</span></li>`).join('');
+}
+/* ---------------- EXERCISE DATA ----------------
+   variants: 2-4 formas de entrenar el mismo músculo. Instrucciones adaptadas de
+   hasaneyldrm/exercises-dataset (datos MIT) + redacción propia para funcionales y lumbares.
+   Las imágenes de ese dataset son de Gym Visual y NO se usan (ver NOTICE.md del repo).
+   Ahora tu rodilla y hombro toleran bien saltos e impacto: las variantes con salto son
+   opciones normales, no "de emergencia". */
+
+function V(name, equip, sets, steps, extra){ return Object.assign({name, equip, sets, steps}, extra||{}); }
+
+function lumbarVariants(){
+  return [
+    V("Superman (extensión de espalda en el piso)","Peso corporal","3×12",["Acostado boca abajo, brazos extendidos al frente.","Levanta brazos, pecho y piernas del piso a la vez.","Mantén 1-2 seg arriba y baja controlado."]),
+    V("Hiperextensión en banco romano","Máquina (Roman chair)","3×12",["Cadera apoyada en el soporte, piernas fijas.","Baja el torso doblando la cadera, espalda recta.","Sube hasta alinear el cuerpo, sin arquear de más."]),
+    V("Buenos días (good morning) con barra ligera","Barra","3×10",["Barra sobre la espalda alta, rodillas con leve flexión.","Inclina el torso al frente desde la cadera, espalda recta.","Vuelve a la posición inicial apretando glúteo y lumbar."]),
+    V("Bird dog","Peso corporal","3×10 c/lado",["En cuatro apoyos, espalda neutra.","Extiende un brazo y la pierna opuesta a la vez.","Vuelve controlado y alterna de lado."])
+  ];
+}
+
+const DAYS_DATA = {
+  "1": {
+    name:"Empuje — Push",
+    sub:"Pecho, hombro y tríceps.",
+    blocks:[
+      {label:null, items:[
+        {muscle:"pectorals", variants:[
+          V("Press banca con barra","Barra","4×6-8",["Acuéstate en el banco con los pies firmes en el piso.","Agarre un poco más ancho que los hombros.","Baja la barra controlada hasta rozar el pecho.","Empuja hasta casi extender el codo, sin bloquear."]),
+          V("Press banca con mancuernas","Mancuernas","4×8-10",["Espalda apoyada en el banco, mancuernas a la altura del pecho, palmas hacia adelante.","Baja controlado manteniendo el codo a 90°.","Empuja arriba extendiendo casi por completo."]),
+          V("Press en máquina Smith","Máquina","4×10",["Ajusta la barra a la altura del pecho y túmbate en el banco.","Baja la barra hacia el pecho con los codos cerca del cuerpo.","Empuja de vuelta arriba extendiendo los brazos."]),
+          V("Flexión de pecho declinada","Peso corporal","3× al fallo",["Manos en el piso, pies elevados sobre una superficie estable.","Cuerpo en línea recta, baja el pecho flexionando los codos.","Empuja para volver a extender los brazos."])
+        ]},
+        {muscle:"deltoids", link:"https://www.zonawod.com/press-militar-con-mancuernas/", variants:[
+          V("Press de hombro con mancuernas (sentado)","Mancuernas","3×8-10",["Sentado, mancuernas a la altura del hombro, palmas hacia adelante.","Empuja hacia arriba hasta extender los brazos por encima de la cabeza.","Baja lento hasta la altura del hombro."]),
+          V("Press Arnold","Mancuernas (rotación)","3×10",["Sentado, mancuernas frente a los hombros con palmas hacia ti.","Empuja arriba rotando las muñecas hasta que las palmas miren adelante.","Baja controlado invirtiendo la rotación."]),
+          V("Press de hombro en máquina","Máquina","3×10",["Ajusta el asiento a la altura correcta.","Empuja el mango hacia arriba de forma controlada.","Baja despacio, sin dejar caer el peso."])
+        ]},
+        {muscle:"pectorals", variants:[
+          V("Press inclinado con mancuernas","Mancuernas","3×10-12",["Banco a 45°, siéntate con la espalda firme contra el respaldo.","Sube las mancuernas a la altura del hombro y baja controlado a los lados del pecho.","Empuja arriba extendiendo casi por completo."]),
+          V("Apertura inclinada en polea (cable fly)","Cable","3×12",["Polea baja, banco inclinado, agarre prono con brazos extendidos al frente.","Abre los brazos hacia los lados con codos con leve flexión.","Vuelve controlado juntando las manos al frente."]),
+          V("Press inclinado en máquina","Máquina","3×10-12",["Ajusta el respaldo a unos 30°.","Empuja los mangos hacia arriba.","Controla la bajada, no dejes caer el peso."])
+        ]},
+        {muscle:"pectorals", variants:[
+          V("Cruce de poleas (cable crossover)","Cable","3×12-15",["Poleas altas, un mango en cada mano, un pie adelante para estabilidad.","Junta las manos al frente y abajo en un arco, apretando el pecho.","Vuelve controlado sin soltar la tensión de golpe."]),
+          V("Apertura en pec deck (máquina)","Máquina","3×12-15",["Siéntate con la espalda apoyada, brazos sobre las almohadillas.","Junta los brazos al frente en arco, apretando el pecho.","Vuelve controlado sin dejar caer el peso de golpe."]),
+          V("Apertura con mancuernas en banco plano","Mancuernas","3×12",["Acostado, mancuernas arriba con leve flexión de codo.","Baja los brazos en arco a los lados hasta sentir estiramiento en el pecho.","Sube juntando las mancuernas arriba, mismo arco."])
+        ]},
+        {muscle:"deltoids", variants:[
+          V("Elevaciones laterales con mancuernas","Mancuernas","3×12-15",["De pie, mancuernas a los lados, codo con leve flexión.","Eleva hasta la altura del hombro, no más.","Baja controlado, sin usar impulso."]),
+          V("Elevación lateral en polea","Cable","3×15",["Polea baja, agarre con una mano.","Eleva el brazo hacia el lado hasta el hombro.","Vuelve controlado, mantén tensión constante."])
+        ]},
+        {muscle:"triceps", variants:[
+          V("Extensión de tríceps en polea (v-bar)","Cable","3×12-15",["Barra en V en la polea alta, codos pegados al torso.","Empuja hacia abajo hasta extender los brazos, aprieta el tríceps abajo.","Vuelve controlado sin soltar del todo el peso."]),
+          V("Press francés (skull crusher) con barra","Barra","3×10-12",["Acostado, brazos extendidos con la barra sobre el pecho.","Baja la barra hacia la frente flexionando solo el codo.","Extiende de vuelta sin mover el hombro."]),
+          V("Fondos en banco (bench dip)","Peso corporal","3×12-15",["Manos en el borde del banco, piernas extendidas al frente, talones en el piso.","Flexiona los codos bajando el cuerpo hacia el piso.","Empuja de vuelta arriba."])
+        ]},
+        {muscle:"triceps", variants:[
+          V("Fondos en máquina asistida","Máquina","3×10-12",["Ajusta la asistencia según tu nivel.","Baja el cuerpo flexionando el codo hasta 90°.","Empuja de vuelta arriba sin bloquear del todo."]),
+          V("Fondos en paralelas (peso corporal)","Peso corporal","3× al fallo",["Sujeta las barras paralelas, cuerpo suspendido.","Baja controlado hasta sentir estiramiento en el pecho.","Empuja arriba sin balancear el cuerpo."]),
+          V("Extensión de tríceps a un brazo en polea","Cable","3×12 c/lado",["Polea alta, agarre de una mano, codo pegado al torso.","Empuja hacia abajo hasta extender el brazo.","Vuelve controlado."])
+        ]}
+      ]},
+      {label:"Finisher funcional", timeLogKey:"finisher", items:[
+        {muscle:"functional", variants:[
+          V("Burpee estándar (con salto)","Peso corporal","10 reps",["Baja a sentadilla y apoya las manos en el piso.","Lleva los pies de una patada hacia atrás hasta posición de flexión.","Haz una flexión, salta los pies de vuelta y salta explosivo hacia arriba."], {link:"https://es.wikipedia.org/wiki/Burpee"}),
+          V("Burpee sin salto final (paso atrás)","Peso corporal · más suave","12 reps",["Baja a sentadilla y apoya manos en el piso.","Paso atrás con cada pierna hasta plancha.","Vuelve con paso adelante y ponte de pie sin saltar."]),
+          V("Sentadilla con salto","Peso corporal","15 reps",["Sentadilla normal y al subir salta explosivo hacia arriba.","Aterriza suave doblando rodillas y baja directo a la siguiente repetición."])
+        ]},
+        {muscle:"functional", variants:[
+          V("Mountain climbers","Peso corporal","20 c/lado",["Plancha alta, manos bajo los hombros, cuerpo en línea recta.","Lleva una rodilla al pecho y cambia rápido a la otra, como corriendo.","Mantén las caderas bajas y el core activado todo el tiempo."]),
+          V("Rodillas altas caminando (high knees)","Peso corporal · cardio","20 pasos",["De pie, sube una rodilla hacia el pecho mientras balanceas sobre la otra pierna.","Da un paso adelante y baja a una posición de zancada.","Alterna piernas avanzando con ritmo constante."])
+        ]},
+        {muscle:"abs", variants:[
+          V("Plancha alta con toque de hombro","Peso corporal","12 c/lado",["Plancha alta, manos bajo hombros.","Toca el hombro contrario con una mano.","Mantén la cadera lo más quieta posible."]),
+          V("Plancha frontal isométrica","Peso corporal","30-40 seg",["Antebrazos en el piso, cuerpo en línea recta.","Aprieta glúteo y abdomen.","Respira sin dejar caer la cadera."])
+        ]}
+      ]}
+    ]
+  },
+
+  "2": {
+    name:"Tirón — Pull",
+    sub:"Espalda, bíceps, core y zona lumbar.",
+    blocks:[
+      {label:null, items:[
+        {muscle:"lats", variants:[
+          V("Dominadas asistidas (agarre cerrado)","Máquina asistida","4×8-10",["Ajusta la máquina al peso de asistencia que necesites.","Manos en agarre cerrado, cuélgate con los brazos extendidos.","Sube activando la espalda hasta que la barbilla pase la barra, baja controlado."]),
+          V("Jalón al pecho","Cable","4×8-10",["Sentado, rodillas fijas bajo las almohadillas.","Agarre prono un poco más ancho que los hombros.","Tira la barra hacia el pecho alto apretando los omóplatos, vuelve controlado."]),
+          V("Jalón al pecho agarre supino","Cable","4×8-10",["Agarre por debajo, manos al ancho de hombros.","Tira hacia el pecho alto llevando codos hacia abajo.","Vuelve controlado sin balancear el torso."])
+        ]},
+        {muscle:"lats", variants:[
+          V("Remo con mancuernas (inclinado)","Mancuernas","4×8-10",["De pie, rodillas con leve flexión, inclinado desde la cadera con espalda recta.","Deja los brazos colgar y tira las mancuernas hacia el pecho apretando omóplatos.","Baja controlado sin redondear la espalda."]),
+          V("Remo con barra en máquina Smith","Máquina Smith","4×8-10",["Barra a la altura de la cadera, inclinado con espalda recta.","Tira la barra hacia la parte baja del pecho juntando escápulas.","Baja controlado."]),
+          V("Remo en máquina de palanca (T-bar)","Máquina","4×10",["Pecho apoyado en la almohadilla, pies sobre la placa.","Tira las asas hacia el pecho juntando los omóplatos.","Suelta controlado extendiendo los brazos."])
+        ]},
+        {muscle:"lats", variants:[
+          V("Remo unilateral con mancuerna","Mancuernas","3×10-12",["Apoya rodilla y mano en el banco.","Tira la mancuerna hacia la cadera.","Baja controlado sin rotar el torso."]),
+          V("Remo en máquina unilateral","Máquina","3×10-12",["Ajusta el asiento y agarra el mango de un lado.","Tira hacia el cuerpo controlado.","Repite el mismo número de reps en cada lado."])
+        ]},
+        {muscle:"deltoids", link:"https://bollodromo.com/ejercicios/face-pull/", variants:[
+          V("Face pull en polea","Cable · cuerda","3×15",["Polea a la altura de la cara con cuerda.","Tira hacia la cara separando las manos, codos altos.","Rota los hombros hacia atrás al final del recorrido."]),
+          V("Apertura invertida (reverse fly) en polea cruzada","Cable","3×15",["De pie entre dos poleas bajas, un mango en cada mano.","Inclinado desde la cadera, lleva los brazos hacia atrás y arriba juntando omóplatos.","Vuelve controlado a la posición inicial."]),
+          V("Remo de deltoide posterior acostado","Mancuernas","3×15",["Acostado boca abajo en banco plano, mancuernas colgando con leve flexión de codo.","Levanta las mancuernas hacia el pecho juntando omóplatos.","Baja controlado."])
+        ]},
+        {muscle:"biceps", variants:[
+          V("Curl de bíceps con barra","Barra","3×10-12",["De pie, agarre supino al ancho de hombros, codos pegados al torso.","Sube la barra contrayendo el bíceps hasta la altura del hombro.","Baja controlado sin balancear el cuerpo."]),
+          V("Curl predicador con barra","Barra · banco predicador","3×10-12",["Pecho apoyado en el banco predicador, brazos extendidos sobre el borde.","Sube la barra contrayendo el bíceps.","Baja controlado sin mover el hombro."]),
+          V("Curl con mancuernas alterno","Mancuernas","3×10-12 c/lado",["Un brazo a la vez, palma hacia adelante al subir.","Baja controlado antes de repetir con el otro brazo."])
+        ]},
+        {muscle:"biceps", variants:[
+          V("Curl martillo con mancuernas","Mancuernas","3×12",["Agarre neutro (palmas encontradas).","Flexiona el codo sin rotar la muñeca.","Baja controlado."]),
+          V("Curl martillo en polea con cuerda","Cable","3×12",["Polea baja con cuerda, agarre neutro.","Flexiona llevando la cuerda hacia el hombro.","Vuelve controlado manteniendo tensión."])
+        ]}
+      ]},
+      {label:"Core y zona lumbar", items:[
+        {muscle:"abs", variants:[
+          V("Plancha frontal","Peso corporal","3×30-40 seg",["Antebrazos en el piso, línea recta de hombro a talón.","Aprieta glúteo y abdomen.","Respira sin dejar caer la cadera."]),
+          V("Plancha con elevación de pierna","Peso corporal","3×20 seg c/lado",["En plancha frontal, eleva una pierna unos centímetros.","Mantén la cadera nivelada.","Alterna después de cada serie."])
+        ]},
+        {muscle:"abs", variants:[
+          V("Elevación de piernas colgado","Peso corporal","3×12",["Cuélgate de la barra con los brazos extendidos.","Activa el core y levanta las piernas rectas al frente.","Baja despacio sin balancear el cuerpo."]),
+          V("Rodillas al pecho en banco","Peso corporal","3×15",["Sentado en el borde del banco, manos atrás para apoyo.","Lleva las rodillas hacia el pecho.","Extiende de vuelta sin tocar el piso."]),
+          V("Elevación de piernas acostado","Peso corporal","3×15",["Acostado boca arriba, manos bajo la zona lumbar.","Sube las piernas rectas hasta 90°, baja sin tocar el piso.","Mantén la espalda baja pegada al piso."])
+        ]},
+        {muscle:"abs", variants:[
+          V("Russian twist con balón medicinal","Peso ligero","3×15 c/lado",["Sentado, rodillas flexionadas, torso inclinado ligeramente atrás.","Sostén el peso frente al pecho y gira el torso a un lado y al otro.","Controla el movimiento, no uses impulso."]),
+          V("Giro de tronco en polea","Cable","3×12 c/lado",["De pie, polea a la altura del pecho.","Gira el torso alejando las manos de la polea.","Vuelve controlado sin mover mucho la cadera."]),
+          V("Plancha lateral","Peso corporal","3×30 seg c/lado",["Apoyo en un antebrazo, cuerpo en línea recta de lado.","Cadera elevada sin caer.","Cambia de lado al terminar la serie."])
+        ]},
+        {muscle:"lumbar", variants:lumbarVariants()}
+      ]}
+    ],
+    note:"Face pull al final de tu sesión de tirón: activa el manguito rotador."
+  },
+
+  "3": {
+    name:"Piernas",
+    sub:"Cuádriceps, isquios, glúteo y zona lumbar.",
+    blocks:[
+      {label:null, items:[
+        {muscle:"quadriceps", variants:[
+          V("Prensa de piernas alternada","Máquina","4×10-12 c/pierna",["Siéntate con la espalda apoyada y los pies en la plataforma.","Empuja con una pierna extendiendo casi por completo.","Flexiona y vuelve, alternando piernas."]),
+          V("Sentadilla en máquina Smith","Máquina Smith","4×10",["Barra sobre los trapecios, pies un poco adelantados.","Baja controlado.","Sube empujando con todo el pie."]),
+          V("Sentadilla goblet con mancuerna","Mancuerna","4×12",["Sostén la mancuerna vertical contra el pecho con ambas manos.","Baja empujando la cadera atrás y flexionando rodillas.","Sube empujando con los talones."])
+        ]},
+        {muscle:"hamstrings", variants:[
+          V("Peso muerto rumano con barra","Barra","4×8-10",["Barra frente a los muslos, rodillas con leve flexión.","Empuja la cadera hacia atrás manteniendo la espalda recta.","Baja hasta sentir estiramiento en isquios, sube apretando glúteo."]),
+          V("Peso muerto rumano con mancuernas","Mancuernas","4×10",["Mismo patrón que con barra, una mancuerna en cada mano.","Baja controlado sin redondear la espalda.","Sube apretando glúteo arriba."])
+        ]},
+        {muscle:"quadriceps", variants:[
+          V("Extensión de cuádriceps en máquina","Máquina","3×12-15",["Espalda apoyada, tobillos bajo el rodillo.","Extiende la pierna sin bloquear del todo la rodilla.","Baja controlado sin soltar el peso."]),
+          V("Sentadilla búlgara","Mancuernas · unilateral","3×10 c/pierna",["Pie trasero apoyado en banco, pie delantero adelante.","Baja controlado.","Sube empujando con el talón delantero."])
+        ]},
+        {muscle:"hamstrings", variants:[
+          V("Curl femoral acostado","Máquina","3×12-15",["Acostado, talones bajo la palanca acolchada.","Flexiona la rodilla llevando el talón hacia el glúteo.","Vuelve controlado sin soltar el peso de golpe."]),
+          V("Curl femoral sentado","Máquina","3×12-15",["Sentado, piernas bajo la palanca justo sobre los tobillos.","Flexiona las piernas hacia arriba todo lo posible.","Vuelve controlado."]),
+          V("Peso muerto a una pierna con mancuerna","Mancuerna","3×10 c/lado",["De pie sobre una pierna, mancuerna en la mano opuesta.","Inclina el torso al frente llevando la pierna libre atrás.","Vuelve controlado manteniendo el equilibrio."])
+        ]},
+        {muscle:"calves", variants:[
+          V("Elevación de talones de pie con barra","Barra","4×15",["Barra sobre la espalda alta, pies al ancho de hombros.","Sube en punta de pies lo más alto posible.","Baja controlado sin rebotar."]),
+          V("Elevación de talones sentado","Máquina","4×15",["Sentado, almohadillas sobre las rodillas.","Sube en punta de pies con control.","Baja hasta sentir estiramiento en la pantorrilla."])
+        ]},
+        {muscle:"glutes", link:"https://www.regisfitcoach.com/ejercicios-de-gluteos/hip-thrust/", variants:[
+          V("Hip thrust con barra","Barra · banco","3×10-12",["Espalda apoyada en banco, barra sobre la cadera.","Empuja la cadera hacia arriba apretando el glúteo.","Baja controlado."]),
+          V("Puente de glúteo con barra (en el piso)","Barra","3×12",["Acostado, rodillas flexionadas, barra sobre la cadera.","Empuja la cadera hacia arriba apretando el glúteo.","Baja controlado sin arquear en exceso la espalda."]),
+          V("Kettlebell swing","Kettlebell","3×15",["De pie, pies al ancho de hombros, kettlebell frente al cuerpo.","Flexiona un poco las rodillas e inclínate desde la cadera llevando la pesa entre las piernas.","Empuja la cadera al frente con fuerza para subir la pesa a la altura del hombro."])
+        ]}
+      ]},
+      {label:"Zona lumbar", items:[
+        {muscle:"lumbar", variants:lumbarVariants()}
+      ]},
+      {label:"Finisher funcional", timeLogKey:"finisher", items:[
+        {muscle:"quadriceps", link:"https://momafit.es/subidas-al-cajon/", variants:[
+          V("Box jump (salto al cajón)","Peso corporal","10 reps",["De pie frente al cajón, flexiona rodillas y cadera.","Salta con ambos pies sobre el cajón, aterrizando suave con rodillas flexionadas.","Baja caminando, no saltando hacia atrás."]),
+          V("Subida al cajón (sin salto)","Peso corporal","10 c/pierna",["Un pie completo sobre el cajón o banco.","Empuja con esa pierna hasta quedar de pie arriba.","Baja controlado."]),
+          V("Subida al cajón con mancuernas","Mancuernas · más carga","8 c/pierna",["Mismo movimiento con una mancuerna en cada mano.","Sube con el pie completo sobre el cajón."])
+        ]},
+        {muscle:"quadriceps", variants:[
+          V("Sentadilla con salto","Peso corporal","15 reps",["Sentadilla normal y al subir salta explosivo hacia arriba.","Aterriza suave doblando rodillas."]),
+          V("Sentadilla goblet con mancuerna","Mancuerna","12 reps",["Sostén el peso frente al pecho con ambas manos.","Baja entre las piernas manteniendo el torso erguido.","Sube empujando con todo el pie."])
+        ]},
+        {muscle:"abs", variants:[
+          V("Plancha con rodilla al pecho alternada","Peso corporal","12 c/lado",["Plancha alta, manos bajo hombros.","Lleva una rodilla hacia el pecho.","Alterna manteniendo la cadera estable."]),
+          V("Plancha frontal isométrica","Peso corporal","30 seg",["Antebrazos en el piso, línea recta de hombro a talón."])
+        ]}
+      ]}
+    ]
+  },
+
+  "4": {
+    name:"Brazos y Hombros",
+    sub:"Bíceps, tríceps y deltoides — el día dedicado a los brazos, sin repetir pecho/espalda de los otros días.",
+    blocks:[
+      {label:"Hombro (deltoides)", items:[
+        {muscle:"deltoids", variants:[
+          V("Elevaciones laterales con mancuernas","Mancuernas","4×12-15",["De pie, mancuernas a los lados, codo con leve flexión.","Eleva hasta la altura del hombro, no más.","Baja controlado, sin usar impulso."]),
+          V("Elevación lateral en polea","Cable","4×15",["Polea baja, agarre con una mano.","Eleva el brazo hacia el lado hasta el hombro.","Vuelve controlado, mantén tensión constante."]),
+          V("Elevación lateral en máquina","Máquina","4×15",["Ajusta el asiento a la altura del hombro.","Eleva los brazos hacia los lados con control.","Baja despacio sin soltar el peso."])
+        ]},
+        {muscle:"deltoids", link:"https://bollodromo.com/ejercicios/face-pull/", variants:[
+          V("Apertura posterior en máquina (peck-deck invertido)","Máquina","3×15",["Siéntate mirando hacia el respaldo del peck-deck.","Lleva los brazos hacia atrás juntando escápulas.","Vuelve controlado sin usar impulso."]),
+          V("Face pull en polea","Cable · cuerda","3×15",["Polea a la altura de la cara con cuerda.","Tira hacia la cara separando las manos, codos altos.","Rota los hombros hacia atrás al final del recorrido."])
+        ]}
+      ]},
+      {label:"Bíceps", items:[
+        {muscle:"biceps", variants:[
+          V("Curl de bíceps con barra EZ","Barra EZ","4×10-12",["De pie, agarre supino en la barra EZ al ancho de hombros.","Sube contrayendo el bíceps, codos pegados al torso.","Baja controlado sin balancear el cuerpo."]),
+          V("Curl con mancuernas alterno","Mancuernas","4×10-12 c/lado",["Un brazo a la vez, palma hacia adelante al subir.","Baja controlado antes de repetir con el otro brazo."]),
+          V("Curl en polea baja con barra","Cable","4×12",["De pie frente a la polea, agarre supino.","Sube la barra contrayendo el bíceps.","Baja controlado manteniendo tensión."])
+        ]},
+        {muscle:"biceps", variants:[
+          V("Curl concentrado sentado","Mancuerna","3×12 c/lado",["Sentado, codo apoyado en la cara interna del muslo.","Sube la mancuerna contrayendo el bíceps.","Baja controlado."]),
+          V("Curl en banco predicador (Scott)","Barra · banco predicador","3×10-12",["Pecho apoyado en el banco predicador, brazos extendidos sobre el borde.","Sube la barra contrayendo el bíceps.","Baja controlado sin mover el hombro."]),
+          V("Curl martillo con mancuernas","Mancuernas","3×12",["Agarre neutro (palmas encontradas).","Flexiona el codo sin rotar la muñeca.","Baja controlado."])
+        ]}
+      ]},
+      {label:"Tríceps", items:[
+        {muscle:"triceps", variants:[
+          V("Extensión de tríceps en polea (cuerda)","Cable","4×12-15",["Cuerda en polea alta, codos pegados al torso.","Empuja hacia abajo separando la cuerda al final.","Vuelve controlado."]),
+          V("Extensión de tríceps sobre la cabeza con mancuerna","Mancuerna","4×10-12",["De pie o sentado, mancuerna sostenida con ambas manos detrás de la cabeza.","Extiende los brazos hacia arriba.","Baja controlado flexionando solo el codo."]),
+          V("Press francés (skull crusher) con barra","Barra","4×10-12",["Acostado, brazos extendidos con la barra sobre el pecho.","Baja la barra hacia la frente flexionando solo el codo.","Extiende de vuelta sin mover el hombro."])
+        ]},
+        {muscle:"triceps", variants:[
+          V("Fondos en banco (bench dip)","Peso corporal","3×12-15",["Manos en el borde del banco, piernas extendidas al frente.","Flexiona los codos bajando el cuerpo.","Empuja de vuelta arriba."]),
+          V("Fondos en máquina asistida","Máquina","3×10-12",["Ajusta la asistencia según tu nivel.","Baja el cuerpo flexionando el codo hasta 90°.","Empuja de vuelta arriba sin bloquear del todo."]),
+          V("Patada de tríceps (kickback) con mancuerna","Mancuerna","3×12 c/lado",["Inclinado hacia adelante, codo pegado al torso a 90°.","Extiende el brazo hacia atrás apretando el tríceps.","Vuelve controlado sin balancear el hombro."])
+        ]}
+      ]},
+      {label:"Core y zona lumbar", items:[
+        {muscle:"abs", variants:[
+          V("Plancha con toque de hombro","Peso corporal","3×30 seg",["Plancha alta, manos bajo hombros.","Toca el hombro contrario alternando manos.","Mantén la cadera estable todo el tiempo."]),
+          V("Plancha con marcha","Peso corporal","3×30 seg",["En plancha alta, levanta apenas un pie y luego el otro.","Mantén la cadera nivelada sin balanceo."])
+        ]},
+        {muscle:"abs", variants:[
+          V("Crunch sentado en polea","Cable","3×15",["Sentado, sujeta el mango detrás de la cabeza.","Flexiona el torso llevando el pecho hacia las rodillas.","Vuelve controlado sin usar impulso de cadera."]),
+          V("Crunch clásico en el piso","Peso corporal","3×20",["Acostado, rodillas flexionadas, manos detrás de la cabeza sin jalar el cuello.","Sube los omóplatos del piso contrayendo el abdomen.","Baja controlado."]),
+          V("Crunch con peso en el suelo","Peso ligero","3×15",["Acostado, rodillas flexionadas, peso sobre el pecho.","Flexiona el torso levantando los omóplatos del piso.","Baja controlado."])
+        ]},
+        {muscle:"abs", variants:[
+          V("Elevación de piernas acostado","Peso corporal","3×15",["Acostado boca arriba, manos bajo la zona lumbar.","Sube las piernas rectas hasta 90°, baja sin tocar el piso.","Mantén la espalda baja pegada al piso."]),
+          V("Dead bug","Peso corporal","3×10 c/lado",["Acostado, brazos arriba, rodillas a 90°.","Baja un brazo y la pierna opuesta sin despegar la espalda baja del piso.","Vuelve al centro y alterna de lado."])
+        ]},
+        {muscle:"lumbar", variants:lumbarVariants()}
+      ]}
+    ]
+  },
+
+  "5": {
+    name:"Funcional completo",
+    sub:"Circuito de cuerpo completo — puedes usar salto e impacto con normalidad.",
+    blocks:[
+      {label:"Bloque A — Calentamiento específico", text:"Ver calentamiento del día arriba (dinámico y de cuerpo completo)."},
+      {label:"Bloque B — Circuito principal · 4-5 rondas", timeLogKey:"circuitoB", items:[
+        {muscle:"functional", variants:[
+          V("Burpee estándar (con salto)","Peso corporal","12 reps",["Baja a sentadilla y apoya las manos en el piso.","Lleva los pies de una patada hacia atrás hasta posición de flexión.","Haz una flexión, salta los pies de vuelta y salta explosivo hacia arriba."]),
+          V("Saltar cuerda","Cuerda","30 seg",["Sujeta las asas con las palmas hacia adentro.","Balancea la cuerda por encima de la cabeza y salta al pasar por los pies.","Aterriza suave en punta de pies y mantén un ritmo constante."]),
+          V("Burpee sin salto final","Peso corporal · más suave","12 reps",["Baja a sentadilla y apoya manos en el piso.","Paso atrás con cada pierna hasta plancha.","Vuelve con paso adelante y ponte de pie sin saltar."])
+        ]},
+        {muscle:"quadriceps", link:"https://momafit.es/subidas-al-cajon/", variants:[
+          V("Box jump (salto al cajón)","Peso corporal","10 reps",["De pie frente al cajón, flexiona rodillas y cadera.","Salta con ambos pies sobre el cajón, aterrizando suave.","Baja caminando."]),
+          V("Subida al cajón (sin salto)","Peso corporal","10 c/pierna",["Un pie completo sobre el cajón o banco.","Empuja con esa pierna hasta quedar de pie arriba.","Baja controlado."])
+        ]},
+        {muscle:"lats", variants:[
+          V("Remo con banda elástica/TRX","Banda/TRX","15 reps",["Ancla la banda o TRX a la altura del pecho.","Tira hacia el cuerpo juntando los omóplatos.","Vuelve controlado sin dejar caer los hombros hacia adelante."]),
+          V("Remo invertido en TRX","TRX","12 reps",["Cuerpo inclinado sostenido de las asas del TRX.","Tira el pecho hacia las manos.","Baja controlado sin que la cadera caiga."])
+        ]},
+        {muscle:"quadriceps", variants:[
+          V("Sentadilla goblet con kettlebell/mancuerna","Kettlebell/Mancuerna","15 reps",["Sostén el peso frente al pecho con ambas manos.","Baja entre las piernas manteniendo el torso erguido.","Sube empujando con todo el pie."]),
+          V("Sentadilla con salto","Peso corporal","15 reps",["Sentadilla normal y al subir salta explosivo hacia arriba.","Aterriza suave doblando rodillas."])
+        ]},
+        {muscle:"functional", variants:[
+          V("Mountain climbers","Peso corporal","20 c/lado",["Plancha alta, manos bajo hombros.","Lleva una rodilla al pecho y regresa, alternando rápido.","Mantén la cadera estable."]),
+          V("Rodillas altas caminando (high knees)","Peso corporal","20 pasos",["Sube una rodilla al pecho balanceándote en la otra pierna.","Da un paso adelante bajando a zancada.","Alterna piernas avanzando con ritmo constante."])
+        ]},
+        {muscle:"abs", variants:[
+          V("Plancha con toque de hombro","Peso corporal","12 c/lado",["Plancha alta, manos bajo hombros.","Toca el hombro contrario con una mano.","Mantén la cadera estable."]),
+          V("Plancha frontal","Peso corporal","30 seg",["Antebrazos en el piso, línea recta de hombro a talón."])
+        ]}
+      ], noteAfter:"Descansa 60-90 seg entre rondas. Si te falta aire antes de terminar la ronda, baja 2-3 reps por ejercicio."},
+      {label:"Bloque C — Core y zona lumbar", items:[
+        {muscle:"abs", variants:[
+          V("Crunch clásico en el piso","Peso corporal","3×20",["Acostado, rodillas flexionadas, manos detrás de la cabeza sin jalar el cuello.","Sube los omóplatos del piso contrayendo el abdomen.","Baja controlado."]),
+          V("Dead bug","Peso corporal","3×10 c/lado",["Acostado, brazos arriba, rodillas a 90°.","Baja un brazo y la pierna opuesta sin despegar la espalda del piso.","Alterna de lado."])
+        ]},
+        {muscle:"abs", variants:[
+          V("Plancha lateral","Peso corporal","3×30 seg c/lado",["Apoyo en un antebrazo, cuerpo en línea recta de lado.","Cadera elevada sin caer.","Cambia de lado al terminar la serie."]),
+          V("Plancha lateral con elevación de cadera","Peso corporal","3×12 c/lado",["Desde plancha lateral, baja y sube la cadera con control."])
+        ]},
+        {muscle:"lumbar", variants:lumbarVariants()}
+      ]},
+      {label:"Bloque D — Cardio final opcional · 15-20 min", text:"Bici estática, elíptica o trote suave, a tu elección."}
+    ],
+    note:"Este día prioriza sudar, elevar pulsaciones y trabajar patrones funcionales — complementa la fuerza pura de los otros 4 días. Cardio extra recomendado: 2-3 sesiones de 20-30 min en días de descanso."
+  }
+};
+
+/* ---------------- VARIANTES ALEATORIAS POR MÚSCULO (rutina fija D1-D5) ----------------
+   Cada ejercicio de la rutina semanal muestra sus variantes curadas de siempre + suficientes
+   variantes aleatorias del catálogo ampliado para llegar a un mínimo de MIN_VARIANTS opciones.
+   Se prioriza el equipo que el usuario dijo tener disponible (EQUIP_PRIORITY). Se puede
+   rebarajar por ejercicio (botón junto a "Elegir variante") o por día completo (botón junto
+   al título del día) — lo único que nunca cambia es el músculo objetivo de cada slot.
+   Va ANTES de construir los paneles de día: exerciseCardHTML() ya necesita este pool con
+   datos reales al armar el HTML inicial, no solo las funciones declaradas (hoisting no
+   alcanza para el contenido de DATASET_BY_MUSCLE, que se llena con una instrucción normal). */
+const EQUIP_PRIORITY = ['dumbbell', 'sled machine', 'smith machine', 'barbell', 'kettlebell', 'medicine ball'];
+const MIN_VARIANTS = 5;
+
+const DATASET_BY_MUSCLE = {};
+if(typeof DATASET_CATALOG !== 'undefined'){
+  DATASET_CATALOG.forEach(ex=>{
+    if(!DATASET_BY_MUSCLE[ex.muscle]) DATASET_BY_MUSCLE[ex.muscle] = [];
+    DATASET_BY_MUSCLE[ex.muscle].push(Object.assign({}, ex.variants[0], {_equip: ex.equipRaw}));
+  });
+}
+const DATASET_VARIANT_BY_NAME = {};
+Object.keys(DATASET_BY_MUSCLE).forEach(m=>{
+  DATASET_BY_MUSCLE[m].forEach(v=>{ DATASET_VARIANT_BY_NAME[v.name] = v; });
+});
+
+function pickRandomVariants(muscle, count, excludeNames){
+  const pool = (DATASET_BY_MUSCLE[muscle] || []).filter(v=>!excludeNames.has(v.name));
+  const priority = shuffle(pool.filter(v=>EQUIP_PRIORITY.includes(v._equip)));
+  const rest = shuffle(pool.filter(v=>!EQUIP_PRIORITY.includes(v._equip)));
+  return priority.concat(rest).slice(0, count);
+}
+
+const RANDOMV_KEY = 'plan_v1_randomvariants';
+let randomVariantState = loadJSON(RANDOMV_KEY);
+
+function isFixedDaySlot(slotId){ return /^d[1-5]-/.test(slotId); }
+
+function ensureRandomVariants(slotId, ex, force){
+  if(!isFixedDaySlot(slotId)) return [];
+  if(!force && randomVariantState[slotId] && randomVariantState[slotId].length){
+    return randomVariantState[slotId];
+  }
+  const need = Math.max(2, MIN_VARIANTS - ex.variants.length);
+  const excludeNames = new Set(ex.variants.map(v=>v.name));
+  randomVariantState[slotId] = pickRandomVariants(ex.muscle, need, excludeNames).map(v=>v.name);
+  saveJSON(RANDOMV_KEY, randomVariantState);
+  return randomVariantState[slotId];
+}
+
+function getEffectiveVariants(slotId, ex){
+  if(!isFixedDaySlot(slotId)) return ex.variants;
+  const names = ensureRandomVariants(slotId, ex, false);
+  const extra = names.map(n=>DATASET_VARIANT_BY_NAME[n]).filter(Boolean);
+  return ex.variants.concat(extra);
+}
+
+/* ---------------- RENDER FOOD GRID ---------------- */
+/* ---------------- RENDER DAY PANELS ---------------- */
+const dayPanelsEl = document.getElementById('dayPanels');
+const tabbar = document.getElementById('tabbar');
+const days = Object.keys(DAYS_DATA);
+
+days.forEach((d,i)=>{
+  const tab = document.createElement('div');
+  tab.className = 'tab' + (i===0 ? ' active' : '');
+  tab.dataset.day = d;
+  tab.innerHTML = `<b>D${d}</b>${DAYS_DATA[d].name.split('—')[0].trim()}`;
+  tab.addEventListener('click', ()=>showDay(d));
+  tabbar.appendChild(tab);
+});
+
+function variantChipsHTML(slotId, ex){
+  return getEffectiveVariants(slotId, ex).map((v,vi)=>`
+    <div class="variant-chip" data-slot="${slotId}" data-vidx="${vi}">${v.name}<span class="vc-tag">${v.equip}</span></div>
+  `).join('');
+}
+
+function exerciseCardHTML(day, blockIdx, itemIdx, ex){
+  const slotId = `d${day}-b${blockIdx}-i${itemIdx}`;
+  const shuffleBtn = isFixedDaySlot(slotId)
+    ? `<button class="wu-shuffle-btn variant-shuffle-btn" data-slot="${slotId}" data-role="variant-shuffle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"/><path d="M3 21v-5h5"/></svg>Nuevas variantes</button>`
+    : '';
+  return `
+  <div class="ex-card" data-slot="${slotId}" data-day="${day}">
+    <div class="ex-head">
+      <input type="checkbox" class="ex-check" data-slot="${slotId}">
+      <div class="ex-main" data-toggle="${slotId}">
+        <span class="ex-name" data-role="name"></span>
+      </div>
+      <span class="ex-reps" data-role="reps"></span>
+      <div class="ex-chevron" data-toggle="${slotId}">▲</div>
+    </div>
+    <div class="ex-detail">
+      <div class="ex-detail-grid">
+        <div data-role="media-col"></div>
+        <div>
+          <div class="how-label">Cómo hacerlo</div>
+          <ol class="how-steps" data-role="steps"></ol>
+          ${ex.link ? `<a class="ex-techlink" href="${ex.link}" target="_blank" rel="noopener">Ver técnica completa ↗</a><br><br>` : ''}
+          <div class="variant-label-row">
+            <div class="variant-label" data-slot="${slotId}">Elegir variante (${getEffectiveVariants(slotId, ex).length} opciones)</div>
+            ${shuffleBtn}
+          </div>
+          <div class="variant-chips" data-slot="${slotId}">${variantChipsHTML(slotId, ex)}</div>
+          <div class="log-box" data-role="logbox" data-slot="${slotId}">
+            <div class="log-label">Registrar peso de hoy</div>
+            <div class="log-row">
+              <span class="log-input-lbl">kg</span>
+              <input type="number" class="log-input" data-role="log-weight" placeholder="0" min="0" step="0.5">
+              <span class="log-input-lbl">reps</span>
+              <input type="number" class="log-input" data-role="log-reps" placeholder="0" min="0" step="1">
+              <button class="log-save-btn" data-role="log-save" data-slot="${slotId}">Guardar</button>
+            </div>
+            <div class="log-history" data-role="log-history"></div>
+            <div data-role="log-hint"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function timeLogHTML(blockKey){
+  return `
+  <div class="timelog-box" data-role="timelog" data-blockkey="${blockKey}">
+    <div class="timelog-label">⏱ Registrar tiempo del circuito</div>
+    <div class="timelog-row">
+      <span class="log-input-lbl">min</span>
+      <input type="number" class="log-input" data-role="tl-min" placeholder="0" min="0" step="1">
+      <span class="log-input-lbl">seg</span>
+      <input type="number" class="log-input" data-role="tl-sec" placeholder="0" min="0" max="59" step="1">
+      <button class="log-save-btn" data-role="tl-save" data-blockkey="${blockKey}">Guardar</button>
+    </div>
+    <div class="log-history" data-role="tl-history"></div>
+    <div data-role="tl-hint"></div>
+  </div>`;
+}
+
+days.forEach(d=>{
+  const day = DAYS_DATA[d];
+  const panel = document.createElement('div');
+  panel.className = 'day-panel';
+  panel.dataset.panel = d;
+
+  let html = `<div class="day-head-row"><div><p class="day-focus">Día ${d}</p><h3 class="day-title display">${day.name}</h3></div>
+    <button class="wu-shuffle-btn" data-day="${d}" data-role="day-shuffle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"/><path d="M3 21v-5h5"/></svg>Cambiar todos los ejercicios</button>
+  </div><p class="day-sub">${day.sub}</p>`;
+  WARMUP_STATE[d] = sampleWarmup(d);
+  html += `<div class="day-warmup" id="warmup-${d}">
+    <div class="wu-head">
+      <div class="wu-label">${WARMUP_LABELS[d]} · 5-7 min</div>
+      <button class="wu-shuffle-btn" data-day="${d}" data-role="wu-shuffle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"/><path d="M3 21v-5h5"/></svg>Cambiar</button>
+    </div>
+    <ol class="day-warmup-list" data-role="wu-list">${warmupListHTML(WARMUP_STATE[d])}</ol>
+  </div>`;
+
+  day.blocks.forEach((block, bi)=>{
+    if(block.label) html += `<p class="block-label">${block.label}</p>`;
+    if(block.text){
+      html += `<p style="font-size:14px; color:var(--chalk); margin:0 0 8px;">${block.text}</p>`;
+    }
+    if(block.items){
+      html += `<div class="ex-list">`;
+      block.items.forEach((ex, ii)=>{ html += exerciseCardHTML(d, bi, ii, ex); });
+      html += `</div>`;
+      if(block.noteAfter) html += `<p class="day-note">${block.noteAfter}</p>`;
+      if(block.timeLogKey) html += timeLogHTML(`d${d}-${block.timeLogKey}`);
+    }
+  });
+
+  if(day.note) html += `<p class="day-note">${day.note}</p>`;
+
+  panel.innerHTML = html;
+  dayPanelsEl.appendChild(panel);
+});
+
+function showDay(d){
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.day === d));
+  document.querySelectorAll('.day-panel').forEach(p => p.classList.toggle('active', p.dataset.panel === d));
+}
+showDay('1');
+
+// botón "cambiar calentamiento" — vuelve a muestrear del banco por músculo
+document.querySelectorAll('[data-role="wu-shuffle"]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const d = btn.dataset.day;
+    WARMUP_STATE[d] = sampleWarmup(d);
+    const listEl = document.querySelector(`#warmup-${d} [data-role="wu-list"]`);
+    listEl.innerHTML = warmupListHTML(WARMUP_STATE[d]);
+  });
+});
+
+/* ---------------- EXERCISE DATA LOOKUP BY SLOT ---------------- */
+const SLOT_DATA = {};
+days.forEach(d=>{
+  DAYS_DATA[d].blocks.forEach((block, bi)=>{
+    if(!block.items) return;
+    block.items.forEach((ex, ii)=>{
+      SLOT_DATA[`d${d}-b${bi}-i${ii}`] = ex;
+    });
+  });
+});
+
+/* ---------------- CUSTOM CATALOG (constructor "Entreno a medida") ----------------
+   Catálogo único de ejercicios (deduplicado por nombre del primer variante), agrupado por
+   músculo. Reusa exactamente los mismos datos/variantes que la rutina semanal. */
+const CUSTOM_CATALOG = [];
+const seenNames = new Set();
+Object.values(SLOT_DATA).forEach(ex=>{
+  const key = ex.variants[0].name;
+  if(seenNames.has(key)) return;
+  seenNames.add(key);
+  CUSTOM_CATALOG.push(ex);
+});
+
+/* Catálogo ampliado del dataset (dataset-catalog.js, opcional — ver arriba). Se agrega
+   después de los ejercicios propios de la rutina, sin pisarlos. */
+if(typeof DATASET_CATALOG !== 'undefined'){
+  DATASET_CATALOG.forEach(ex=>{
+    const key = ex.variants[0].name;
+    if(seenNames.has(key)) return;
+    seenNames.add(key);
+    CUSTOM_CATALOG.push(ex);
+  });
+}
+
+CUSTOM_CATALOG.forEach((ex, idx)=>{
+  SLOT_DATA[`dcustom-b0-i${idx}`] = ex;
+});
+
+const MUSCLES_IN_CATALOG = [...new Set(CUSTOM_CATALOG.map(e=>e.muscle))];
+const EQUIP_IN_CATALOG = (typeof DATASET_EQUIP_LABELS !== 'undefined') ? DATASET_EQUIP_LABELS : {};
+
+function reshuffleSlot(slotId){
+  const ex = SLOT_DATA[slotId];
+  if(!ex) return;
+  ensureRandomVariants(slotId, ex, true);
+  variantState[slotId] = 0;
+  saveJSON(VARIANT_KEY, variantState);
+  const chipsEl = document.querySelector(`.variant-chips[data-slot="${slotId}"]`);
+  if(chipsEl) chipsEl.innerHTML = variantChipsHTML(slotId, ex);
+  const label = document.querySelector(`.variant-label[data-slot="${slotId}"]`);
+  if(label) label.textContent = `Elegir variante (${getEffectiveVariants(slotId, ex).length} opciones)`;
+  renderSlotContent(slotId);
+}
+
+/* ---------------- STATE: checks + variant-selection ---------------- */
+const CHECK_KEY = 'plan_v6_checks';
+const VARIANT_KEY = 'plan_v6_variant';
+
+function loadJSON(key){ try{ return JSON.parse(localStorage.getItem(key)) || {}; }catch(e){ return {}; } }
+function saveJSON(key, obj){ try{ localStorage.setItem(key, JSON.stringify(obj)); }catch(e){} }
+function todayStr(){ const d = new Date(); return d.toISOString().slice(0,10); }
+
+let checkState = loadJSON(CHECK_KEY);
+let variantState = loadJSON(VARIANT_KEY);
+
+/* ---------------- MEDIA: local (imagen/video propio) con respaldo en diagrama muscular ----------------
+   Si LOCAL_MEDIA (definido en media-config.js) tiene una entrada para el nombre exacto del
+   ejercicio activo, se usa esa imagen/video. Si el archivo no carga o no hay entrada, se
+   muestra el diagrama muscular de Wikimedia Commons como respaldo automático. */
+const LOCAL_MEDIA_MAP = Object.assign(
+  {},
+  (typeof DATASET_MEDIA_MAP !== 'undefined') ? DATASET_MEDIA_MAP : {},
+  (typeof LOCAL_MEDIA !== 'undefined') ? LOCAL_MEDIA : {}
+);
+
+function mediaColHTML(exerciseName, muscleKey){
+  const mImg = MUSCLE_IMG[muscleKey];
+  const localPath = LOCAL_MEDIA_MAP[exerciseName];
+  const fallbackWrap = `<div data-role="fallback-wrap" style="${localPath ? 'display:none' : ''}">
+    <div class="ex-thumb"><img src="${mImg.src}" alt="${mImg.label}" loading="lazy" onerror="this.parentElement.style.display='none'"></div>
+    <div class="ex-credit">Músculo: ${mImg.label}<br><a href="${mImg.url}" target="_blank" rel="noopener">${mImg.credit}</a></div>
+  </div>`;
+
+  if(!localPath) return fallbackWrap;
+
+  const isVideo = /\.(mp4|webm|mov)$/i.test(localPath);
+  const onerr = `this.closest('[data-role=local-wrap]').style.display='none'; this.closest('[data-role=media-col]').querySelector('[data-role=fallback-wrap]').style.display='';`;
+  const localTag = isVideo
+    ? `<video src="${localPath}" autoplay muted loop playsinline onerror="${onerr}"></video>`
+    : `<img src="${localPath}" alt="${exerciseName}" loading="lazy" onerror="${onerr}">`;
+
+  return `
+    <div data-role="local-wrap">
+      <div class="ex-thumb">${localTag}</div>
+      <div class="ex-credit">${exerciseName}<br><span style="color:var(--moss)">Archivo local</span></div>
+    </div>
+    ${fallbackWrap}
+  `;
+}
+
+function renderSlotContent(slotId){
+  const card = document.querySelector(`.ex-card[data-slot="${slotId}"]`);
+  if(!card) return;
+  const ex = SLOT_DATA[slotId];
+  const effectiveVariants = getEffectiveVariants(slotId, ex);
+  const vIdx = variantState[slotId] || 0;
+  const active = effectiveVariants[vIdx] || effectiveVariants[0];
+
+  card.querySelector('[data-role="name"]').textContent = active.name;
+  card.querySelector('[data-role="reps"]').textContent = active.sets;
+  const stepsEl = card.querySelector('[data-role="steps"]');
+  stepsEl.innerHTML = '';
+  active.steps.forEach(s=>{
+    const li = document.createElement('li');
+    li.textContent = s;
+    stepsEl.appendChild(li);
+  });
+
+  const mediaCol = card.querySelector('[data-role="media-col"]');
+  if(mediaCol) mediaCol.innerHTML = mediaColHTML(active.name, ex.muscle);
+
+  card.querySelectorAll('.variant-chip').forEach((chip,i)=>{
+    chip.classList.toggle('active', i === vIdx);
+  });
+
+  const logBox = card.querySelector('[data-role="logbox"]');
+  if(logBox){
+    logBox.dataset.exname = active.name;
+    renderWeightHistory(logBox, active.name);
+  }
+}
+
+/* ---------------- PROGRESS LOG: peso/reps por ejercicio ---------------- */
+const WEIGHTLOG_KEY = 'plan_v8_weightlog';
+let weightLog = loadJSON(WEIGHTLOG_KEY); // { exerciseName: [{date,weight,reps}] }
+
+function logWeightEntry(name, weight, reps){
+  if(!weightLog[name]) weightLog[name] = [];
+  weightLog[name].push({date: todayStr(), weight, reps});
+  weightLog[name] = weightLog[name].slice(-20); // suficiente historial para ver tendencia real de varias semanas
+  saveJSON(WEIGHTLOG_KEY, weightLog);
+}
+
+function renderWeightHistory(logBox, name){
+  const hist = weightLog[name] || [];
+  const histEl = logBox.querySelector('[data-role="log-history"]');
+  const hintEl = logBox.querySelector('[data-role="log-hint"]');
+  histEl.innerHTML = hist.slice(-3).reverse().map(e=>
+    `<div class="log-entry"><span>${e.date.slice(5)}</span><b>${e.weight}kg × ${e.reps}</b></div>`
+  ).join('') || `<div class="log-entry" style="opacity:.6">Sin registros todavía</div>`;
+
+  if(hist.length >= 2){
+    const last = hist[hist.length-1], prev = hist[hist.length-2];
+    if(last.weight > prev.weight){
+      hintEl.innerHTML = `<div class="log-hint good">📈 Subiste de ${prev.weight}kg a ${last.weight}kg. ¡Bien ahí!</div>`;
+    } else if(last.weight === prev.weight && last.reps >= 10){
+      hintEl.innerHTML = `<div class="log-hint">💡 Llevas ${last.weight}kg con ${last.reps} reps. Considera subir peso la próxima sesión.</div>`;
+    } else if(last.weight === prev.weight){
+      hintEl.innerHTML = `<div class="log-hint">Mismo peso que la vez anterior — sube reps antes de subir peso.</div>`;
+    } else {
+      hintEl.innerHTML = '';
+    }
+  } else {
+    hintEl.innerHTML = '';
+  }
+}
+
+/* ---------------- TIME LOG: circuitos funcionales ---------------- */
+const TIMELOG_KEY = 'plan_v8_timelog';
+let timeLog = loadJSON(TIMELOG_KEY); // { blockKey: [{date, seconds}] }
+
+function logTimeEntry(blockKey, seconds){
+  if(!timeLog[blockKey]) timeLog[blockKey] = [];
+  timeLog[blockKey].push({date: todayStr(), seconds});
+  timeLog[blockKey] = timeLog[blockKey].slice(-20); // suficiente historial para ver tendencia real de varias semanas
+  saveJSON(TIMELOG_KEY, timeLog);
+}
+
+function fmtTime(sec){
+  const m = Math.floor(sec/60), s = sec%60;
+  return `${m}:${String(s).padStart(2,'0')}`;
+}
+
+function renderTimeHistory(box, blockKey){
+  const hist = timeLog[blockKey] || [];
+  const histEl = box.querySelector('[data-role="tl-history"]');
+  const hintEl = box.querySelector('[data-role="tl-hint"]');
+  histEl.innerHTML = hist.slice(-3).reverse().map(e=>
+    `<div class="log-entry"><span>${e.date.slice(5)}</span><b>${fmtTime(e.seconds)}</b></div>`
+  ).join('') || `<div class="log-entry" style="opacity:.6">Sin registros todavía</div>`;
+
+  if(hist.length >= 2){
+    const last = hist[hist.length-1], prev = hist[hist.length-2];
+    if(last.seconds < prev.seconds){
+      hintEl.innerHTML = `<div class="log-hint good">⚡ Bajaste de ${fmtTime(prev.seconds)} a ${fmtTime(last.seconds)}. Considera subir el ritmo o añadir una ronda más.</div>`;
+    } else if(last.seconds > prev.seconds){
+      hintEl.innerHTML = `<div class="log-hint">Tiempo un poco más alto que la vez anterior — normal si subiste peso o reps. Mantén la técnica.</div>`;
+    } else {
+      hintEl.innerHTML = `<div class="log-hint">Mismo tiempo que la última vez — buen punto para intentar bajarlo hoy.</div>`;
+    }
+  } else {
+    hintEl.innerHTML = '';
+  }
+}
+
+/* ---------------- PESO CORPORAL SEMANAL + ANÁLISIS DE PROGRESO ----------------
+   Tres piezas independientes que se arman solas con datos que ya existen:
+   1) Peso corporal: registro nuevo, uno por semana, para ver avance de pérdida de grasa.
+   2) Ganancia de fuerza: lee weightLog (ya se llena desde cada tarjeta de ejercicio).
+   3) Ritmo/cardio: lee timeLog (ya se llena desde los circuitos funcionales D1/D3/D5). */
+function loadArray(key){ try{ return JSON.parse(localStorage.getItem(key)) || []; }catch(e){ return []; } }
+
+const BODYWEIGHT_KEY = 'plan_v1_bodyweight';
+let bodyweightLog = loadArray(BODYWEIGHT_KEY); // [{date, weight}] ordenado por fecha ascendente
+
+function logBodyweightEntry(weight){
+  const date = todayStr();
+  const idx = bodyweightLog.findIndex(e=>e.date===date);
+  if(idx >= 0) bodyweightLog[idx].weight = weight;
+  else bodyweightLog.push({date, weight});
+  bodyweightLog.sort((a,b)=>a.date.localeCompare(b.date));
+  saveJSON(BODYWEIGHT_KEY, bodyweightLog);
+}
+
+function computeBodyweightStats(){
+  if(bodyweightLog.length === 0) return null;
+  const first = bodyweightLog[0], last = bodyweightLog[bodyweightLog.length-1];
+  const totalChange = +(last.weight - first.weight).toFixed(1);
+  const days = Math.max(1, (new Date(last.date) - new Date(first.date)) / 86400000);
+  const weeklyRate = bodyweightLog.length >= 2 ? totalChange / (days/7) : 0;
+  return { current: last.weight, totalChange, weeklyRate, entries: bodyweightLog.length };
+}
+
+function sparklineSVG(points){
+  const w = 320, h = 64, pad = 8;
+  if(points.length === 0) return '';
+  if(points.length === 1){
+    return `<div class="sparkline-empty">Un solo registro (${points[0].y}kg) — vuelve la próxima semana para ver la tendencia.</div>`;
+  }
+  const ys = points.map(p=>p.y);
+  const minY = Math.min(...ys), maxY = Math.max(...ys);
+  const rangeY = (maxY - minY) || 1;
+  const stepX = (w - pad*2) / (points.length - 1);
+  const coords = points.map((p,i)=>({
+    x: pad + i*stepX,
+    y: h - pad - ((p.y - minY) / rangeY) * (h - pad*2),
+    ...p
+  }));
+  const pathD = coords.map((c,i)=> (i===0?'M':'L') + c.x.toFixed(1) + ' ' + c.y.toFixed(1)).join(' ');
+  const dots = coords.map(c=>`<circle class="spark-dot" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3"><title>${c.label}: ${c.y}kg</title></circle>`).join('');
+  const lastC = coords[coords.length-1];
+  const label = `<text class="spark-label" x="${lastC.x.toFixed(1)}" y="${Math.max(10, lastC.y-8).toFixed(1)}" text-anchor="end">${lastC.y}kg</text>`;
+  return `<svg class="sparkline-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+    <line class="spark-baseline" x1="${pad}" y1="${h-pad}" x2="${w-pad}" y2="${h-pad}"/>
+    <path class="spark-line" d="${pathD}"/>
+    ${dots}${label}
+  </svg>`;
+}
+
+function renderBodyweight(){
+  const statsEl = document.getElementById('bwStats');
+  const chartEl = document.getElementById('bwChart');
+  const histEl = document.getElementById('bwHistory');
+  if(!statsEl) return; // permite reusar el archivo aunque falte la sección (defensivo, no debería pasar)
+
+  const stats = computeBodyweightStats();
+  if(!stats){
+    statsEl.innerHTML = '';
+    chartEl.innerHTML = `<p class="sec-note" style="margin:0;">Registra tu peso arriba para empezar a ver tu progreso acá.</p>`;
+    histEl.innerHTML = '';
+    return;
+  }
+  const arrow = stats.totalChange < 0 ? '↓' : (stats.totalChange > 0 ? '↑' : '→');
+  statsEl.innerHTML = `
+    <div class="stat"><span class="num mono">${stats.current}kg</span><span class="lbl">Peso actual</span></div>
+    <div class="stat"><span class="num mono">${arrow} ${Math.abs(stats.totalChange).toFixed(1)}kg</span><span class="lbl">Cambio total</span></div>
+    <div class="stat"><span class="num mono">${stats.weeklyRate>=0?'+':''}${stats.weeklyRate.toFixed(2)}kg</span><span class="lbl">Ritmo / semana</span></div>
+    <div class="stat"><span class="num mono">${stats.entries}</span><span class="lbl">Registros</span></div>
+  `;
+  chartEl.innerHTML = sparklineSVG(bodyweightLog.map(e=>({y:e.weight, label:e.date})));
+  histEl.innerHTML = bodyweightLog.slice(-8).reverse().map(e=>
+    `<div class="log-entry"><span>${e.date.slice(5)}</span><b>${e.weight}kg</b></div>`
+  ).join('');
+}
+
+function analysisItemHTML(name, cls, icon, detail){
+  return `<div class="analysis-item ${cls}">
+    <span class="analysis-icon">${icon}</span>
+    <div class="analysis-body">
+      <div class="analysis-name">${name}</div>
+      <div class="analysis-detail">${detail}</div>
+    </div>
+  </div>`;
+}
+
+function renderStrengthAnalysis(){
+  const el = document.getElementById('strengthAnalysis');
+  if(!el) return;
+  const names = Object.keys(weightLog).filter(n=>(weightLog[n]||[]).length >= 2);
+  if(names.length === 0){
+    el.innerHTML = `<p class="sec-note" style="margin:0;">Todavía no hay suficientes registros (mínimo 2 sesiones en el mismo ejercicio). Usa "Registrar peso de hoy" dentro de cada ejercicio de la rutina.</p>`;
+    return;
+  }
+  names.sort((a,b)=>weightLog[b].length - weightLog[a].length);
+  el.innerHTML = names.map(name=>{
+    const hist = weightLog[name];
+    const first = hist[0], last = hist[hist.length-1];
+    const deltaW = +(last.weight - first.weight).toFixed(1);
+    const deltaR = last.reps - first.reps;
+    const isBodyweight = first.weight === 0 && last.weight === 0;
+    let cls, icon, detail;
+    if(isBodyweight){
+      if(deltaR > 0){ cls='good'; icon='📈'; detail=`+${deltaR} reps (${first.reps}→${last.reps}) en ${hist.length} registros — peso corporal`; }
+      else if(deltaR === 0){ cls='neutral'; icon='→'; detail=`Estable en ${last.reps} reps — ${hist.length} registros`; }
+      else { cls='attn'; icon='↘'; detail=`${deltaR} reps (${first.reps}→${last.reps}) — normal si fue una sesión más suave`; }
+    } else if(deltaW > 0){
+      cls='good'; icon='📈'; detail=`+${deltaW}kg (${first.weight}→${last.weight}kg) en ${hist.length} registros`;
+    } else if(deltaW === 0 && deltaR > 0){
+      cls='good'; icon='📈'; detail=`Mismo peso (${last.weight}kg), +${deltaR} reps en ${hist.length} registros`;
+    } else if(deltaW === 0){
+      cls='neutral'; icon='→'; detail=`Estable en ${last.weight}kg — ${hist.length} registros`;
+    } else {
+      cls='attn'; icon='↘'; detail=`${deltaW}kg (${first.weight}→${last.weight}kg) — normal si fue una descarga`;
+    }
+    return analysisItemHTML(name, cls, icon, detail);
+  }).join('');
+}
+
+function getAllTimeLogKeys(){
+  const keys = [];
+  days.forEach(d=>{
+    DAYS_DATA[d].blocks.forEach(b=>{ if(b.timeLogKey) keys.push(`d${d}-${b.timeLogKey}`); });
+  });
+  return keys;
+}
+
+function timeLogLabel(blockKey){
+  const m = blockKey.match(/^d(\d)-(.+)$/);
+  if(!m) return blockKey;
+  const day = DAYS_DATA[m[1]];
+  const block = day.blocks.find(b=>b.timeLogKey === m[2]);
+  return `D${m[1]} · ${block ? block.label : m[2]} (${day.name.split('—')[0].trim()})`;
+}
+
+function renderPaceAnalysis(){
+  const el = document.getElementById('paceAnalysis');
+  if(!el) return;
+  const keys = getAllTimeLogKeys().filter(k=>(timeLog[k]||[]).length >= 2);
+  if(keys.length === 0){
+    el.innerHTML = `<p class="sec-note" style="margin:0;">Todavía no hay suficientes registros (mínimo 2 sesiones) en los circuitos funcionales de D1, D3 o D5. Usa "⏱ Registrar tiempo del circuito" al terminar uno.</p>`;
+    return;
+  }
+  el.innerHTML = keys.map(k=>{
+    const hist = timeLog[k];
+    const first = hist[0], last = hist[hist.length-1];
+    const delta = last.seconds - first.seconds;
+    let cls, icon, detail;
+    if(delta < 0){
+      cls='good'; icon='⚡'; detail=`${fmtTime(Math.abs(delta))} más rápido (${fmtTime(first.seconds)}→${fmtTime(last.seconds)}) en ${hist.length} registros — buena señal de mejora cardiovascular`;
+    } else if(delta === 0){
+      cls='neutral'; icon='→'; detail=`Mismo tiempo, ${fmtTime(last.seconds)} — ${hist.length} registros`;
+    } else {
+      cls='attn'; icon='↘'; detail=`${fmtTime(delta)} más lento (${fmtTime(first.seconds)}→${fmtTime(last.seconds)}) — normal si subiste peso o rondas`;
+    }
+    return analysisItemHTML(timeLogLabel(k), cls, icon, detail);
+  }).join('');
+}
+
+document.getElementById('bwSaveBtn').addEventListener('click', ()=>{
+  const input = document.getElementById('bwInput');
+  const w = parseFloat(input.value);
+  if(!w || w<=0) return;
+  logBodyweightEntry(w);
+  input.value = '';
+  renderBodyweight();
+});
+
+renderBodyweight();
+renderStrengthAnalysis();
+renderPaceAnalysis();
+
+Object.keys(SLOT_DATA).forEach(renderSlotContent);
+
+document.querySelectorAll('[data-role="timelog"]').forEach(box=>{
+  renderTimeHistory(box, box.dataset.blockkey);
+});
+
+// delegated: guardar peso/reps
+document.addEventListener('click', (e)=>{
+  const btn = e.target.closest('[data-role="log-save"]');
+  if(!btn) return;
+  const logBox = btn.closest('[data-role="logbox"]');
+  const name = logBox.dataset.exname;
+  const w = parseFloat(logBox.querySelector('[data-role="log-weight"]').value) || 0;
+  const r = parseInt(logBox.querySelector('[data-role="log-reps"]').value) || 0;
+  if(w<=0 && r<=0) return;
+  logWeightEntry(name, w, r);
+  renderWeightHistory(logBox, name);
+  renderStrengthAnalysis();
+  logBox.querySelector('[data-role="log-weight"]').value = '';
+  logBox.querySelector('[data-role="log-reps"]').value = '';
+});
+
+// delegated: guardar tiempo de circuito
+document.addEventListener('click', (e)=>{
+  const btn = e.target.closest('[data-role="tl-save"]');
+  if(!btn) return;
+  const box = btn.closest('[data-role="timelog"]');
+  const blockKey = box.dataset.blockkey;
+  const min = parseInt(box.querySelector('[data-role="tl-min"]').value) || 0;
+  const sec = parseInt(box.querySelector('[data-role="tl-sec"]').value) || 0;
+  const total = min*60+sec;
+  if(total<=0) return;
+  logTimeEntry(blockKey, total);
+  renderTimeHistory(box, blockKey);
+  renderPaceAnalysis();
+  box.querySelector('[data-role="tl-min"]').value = '';
+  box.querySelector('[data-role="tl-sec"]').value = '';
+});
+
+Object.keys(SLOT_DATA).forEach(slotId=>{
+  const cb = document.querySelector(`.ex-check[data-slot="${slotId}"]`);
+  if(cb) cb.checked = !!checkState[slotId];
+});
+
+// delegados: funcionan para tarjetas de la rutina semanal Y del constructor personalizado
+document.addEventListener('click', (e)=>{
+  const toggle = e.target.closest('[data-toggle]');
+  if(toggle){
+    const slotId = toggle.dataset.toggle;
+    const card = document.querySelector(`.ex-card[data-slot="${slotId}"]`);
+    if(card) card.classList.toggle('open');
+    return;
+  }
+  const chip = e.target.closest('.variant-chip');
+  if(chip){
+    e.stopPropagation();
+    const slotId = chip.dataset.slot;
+    const vIdx = parseInt(chip.dataset.vidx, 10);
+    variantState[slotId] = vIdx;
+    saveJSON(VARIANT_KEY, variantState);
+    renderSlotContent(slotId);
+  }
+});
+
+document.addEventListener('change', (e)=>{
+  const cb = e.target.closest('.ex-check');
+  if(!cb) return;
+  checkState[cb.dataset.slot] = cb.checked;
+  saveJSON(CHECK_KEY, checkState);
+  updatePlates();
+});
+
+/* ---------------- WEEKLY PROGRESS BAR ---------------- */
+const doneCountEl = document.getElementById('doneCount');
+function updatePlates(){
+  let doneDays = 0;
+  days.forEach(d=>{
+    const slots = Object.keys(SLOT_DATA).filter(s=>s.startsWith(`d${d}-`));
+    const total = slots.length;
+    const checked = slots.filter(s=>checkState[s]).length;
+    const plate = document.querySelector(`.plate[data-day="${d}"]`);
+    const isDone = total>0 && checked===total;
+    plate.classList.toggle('done', isDone);
+    if(isDone) doneDays++;
+  });
+  doneCountEl.textContent = doneDays;
+}
+updatePlates();
+
+document.querySelectorAll('.plate').forEach(p=>{
+  p.addEventListener('click', ()=>{
+    showDay(p.dataset.day);
+    document.getElementById('rutina').scrollIntoView({behavior:'smooth', block:'start'});
+  });
+});
+
+/* ---------------- CONSTRUCTOR PERSONALIZADO ("Entreno a medida") ---------------- */
+const musclePickerEl = document.getElementById('musclePicker');
+const equipPickerEl = document.getElementById('equipPicker');
+const builderResultsEl = document.getElementById('builderResults');
+let selectedMuscles = new Set();
+let selectedEquip = new Set();
+let builderExpanded = false; // la lista de resultados arranca recogida — puede tener 100+ tarjetas
+
+MUSCLES_IN_CATALOG.forEach(m=>{
+  const chip = document.createElement('div');
+  chip.className = 'muscle-chip';
+  chip.dataset.muscle = m;
+  chip.textContent = MUSCLE_IMG[m].label;
+  chip.addEventListener('click', ()=>{
+    if(selectedMuscles.has(m)) selectedMuscles.delete(m); else selectedMuscles.add(m);
+    chip.classList.toggle('active');
+    builderExpanded = false;
+    renderBuilder();
+  });
+  musclePickerEl.appendChild(chip);
+});
+
+/* Filtro de equipo — solo cubre los ejercicios del catálogo ampliado (dataset-catalog.js),
+   ya que los de la rutina semanal tienen varias variantes con equipo distinto cada una. */
+Object.keys(EQUIP_IN_CATALOG).sort((a,b)=>EQUIP_IN_CATALOG[a].localeCompare(EQUIP_IN_CATALOG[b])).forEach(raw=>{
+  const chip = document.createElement('div');
+  chip.className = 'muscle-chip';
+  chip.dataset.equip = raw;
+  chip.textContent = EQUIP_IN_CATALOG[raw];
+  chip.addEventListener('click', ()=>{
+    if(selectedEquip.has(raw)) selectedEquip.delete(raw); else selectedEquip.add(raw);
+    chip.classList.toggle('active');
+    builderExpanded = false;
+    renderBuilder();
+  });
+  equipPickerEl.appendChild(chip);
+});
+
+function renderBuilder(){
+  if(selectedMuscles.size === 0){
+    builderResultsEl.innerHTML = `<p class="builder-empty">Elige al menos un músculo arriba para ver ejercicios.</p>`;
+    return;
+  }
+  const matches = CUSTOM_CATALOG
+    .map((ex,idx)=>({ex, idx}))
+    .filter(({ex})=>selectedMuscles.has(ex.muscle))
+    .filter(({ex})=>selectedEquip.size === 0 || selectedEquip.has(ex.equipRaw));
+
+  if(matches.length === 0){
+    builderResultsEl.innerHTML = `<p class="builder-empty">No hay ejercicios para esa combinación.</p>`;
+    return;
+  }
+
+  let html = `<div class="builder-toggle-row">
+    <p class="sec-note" style="margin:0;">${matches.length} ejercicio(s) encontrados.</p>
+    <button class="wu-shuffle-btn" id="builderToggleBtn">${builderExpanded ? 'Recoger' : 'Desplegar'} ejercicios</button>
+  </div>`;
+  if(builderExpanded){
+    html += `<div class="ex-list">`;
+    matches.forEach(({ex, idx})=>{
+      html += exerciseCardHTML('custom', 0, idx, ex);
+    });
+    html += `</div>`;
+  }
+  builderResultsEl.innerHTML = html;
+
+  document.getElementById('builderToggleBtn').addEventListener('click', ()=>{
+    builderExpanded = !builderExpanded;
+    renderBuilder();
+  });
+
+  if(builderExpanded){
+    matches.forEach(({idx})=>{
+      const slotId = `dcustom-b0-i${idx}`;
+      renderSlotContent(slotId);
+      const cb = document.querySelector(`.ex-check[data-slot="${slotId}"]`);
+      if(cb) cb.checked = !!checkState[slotId];
+    });
+  }
+}
+renderBuilder();
+
+// ---------------- LIGHTBOX: ampliar foto/gif del ejercicio ----------------
+const lightboxOverlay = document.getElementById('lightboxOverlay');
+const lightboxContent = document.getElementById('lightboxContent');
+
+function closeLightbox(){
+  lightboxOverlay.classList.remove('active');
+  lightboxContent.innerHTML = '';
+}
+
+document.addEventListener('click', (e)=>{
+  const thumb = e.target.closest('.ex-thumb');
+  if(!thumb) return;
+  const media = thumb.querySelector('img, video');
+  if(!media) return;
+  e.stopPropagation();
+  const clone = media.cloneNode(true);
+  if(clone.tagName === 'VIDEO'){ clone.autoplay = true; clone.muted = true; clone.loop = true; clone.playsInline = true; }
+  lightboxContent.innerHTML = '';
+  lightboxContent.appendChild(clone);
+  lightboxOverlay.classList.add('active');
+});
+
+// click en cualquier parte del overlay (incluida la imagen ampliada) cierra
+lightboxOverlay.addEventListener('click', closeLightbox);
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'Escape') closeLightbox();
+});
+
+// delegado: rebarajar variantes de un ejercicio o de un día completo
+document.addEventListener('click', (e)=>{
+  const vBtn = e.target.closest('[data-role="variant-shuffle"]');
+  if(vBtn){
+    e.stopPropagation();
+    reshuffleSlot(vBtn.dataset.slot);
+    return;
+  }
+  const dBtn = e.target.closest('[data-role="day-shuffle"]');
+  if(dBtn){
+    const d = dBtn.dataset.day;
+    Object.keys(SLOT_DATA).filter(s=>s.startsWith(`d${d}-`)).forEach(reshuffleSlot);
+  }
+});
+
+/* ---------------- RESET ---------------- */
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  if(confirm('¿Borrar todo el progreso guardado en este navegador (ejercicios, variantes y el sorteo de variantes aleatorias)?')){
+    localStorage.removeItem(CHECK_KEY);
+    localStorage.removeItem(VARIANT_KEY);
+    localStorage.removeItem(RANDOMV_KEY);
+    checkState = {}; variantState = {}; randomVariantState = {};
+    document.querySelectorAll('.ex-check').forEach(cb=>cb.checked=false);
+    Object.keys(SLOT_DATA).forEach(slotId=>{
+      if(isFixedDaySlot(slotId)){
+        const ex = SLOT_DATA[slotId];
+        const chipsEl = document.querySelector(`.variant-chips[data-slot="${slotId}"]`);
+        if(chipsEl) chipsEl.innerHTML = variantChipsHTML(slotId, ex);
+        const label = document.querySelector(`.variant-label[data-slot="${slotId}"]`);
+        if(label) label.textContent = `Elegir variante (${getEffectiveVariants(slotId, ex).length} opciones)`;
+      }
+    });
+    Object.keys(SLOT_DATA).forEach(renderSlotContent);
+    updatePlates();
+  }
+});
+</script>
+
+</body>
+</html>
