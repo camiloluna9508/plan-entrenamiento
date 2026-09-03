@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Progreso — Plan de Fuerza + Funcional</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#14171A;
+    --surface:#1D2126;
+    --surface2:#23282E;
+    --line:#33393F;
+    --chalk:#EDEAE3;
+    --grey:#9A9C97;
+    --rust:#C1552C;
+    --rust-dim:#8C3D1F;
+    --moss:#5C8A6A;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{
+    margin:0; background:var(--bg); color:var(--chalk); font-family:'IBM Plex Sans', sans-serif;
+    font-size:16px; line-height:1.5; padding-bottom:60px;
+  }
+  ::selection{background:var(--rust); color:var(--chalk);}
+  .display{font-family:'Anton', sans-serif; font-weight:400; letter-spacing:0.01em; text-transform:uppercase;}
+  .mono{font-family:'IBM Plex Mono', monospace; font-variant-numeric:tabular-nums;}
+  .wrap{max-width:760px; margin:0 auto; padding:0 20px;}
+
+  header{padding:24px 0 20px; border-bottom:1px solid var(--line);}
+  .back-link{
+    display:inline-flex; align-items:center; gap:6px; font-family:'IBM Plex Mono', monospace; font-size:12.5px;
+    color:var(--grey); text-decoration:none; margin-bottom:14px;
+  }
+  .back-link:hover{color:var(--chalk);}
+  h1.title{font-size:clamp(32px, 8vw, 46px); line-height:0.95; margin:0; color:var(--chalk);}
+
+  section{padding:26px 0; border-bottom:1px solid var(--line);}
+  section:last-of-type{border-bottom:none;}
+  .sec-head{display:flex; align-items:baseline; gap:10px; margin-bottom:14px;}
+  .sec-num{font-family:'IBM Plex Mono', monospace; font-size:13px; color:var(--rust);}
+  h2.sec-title{font-size:20px; margin:0; letter-spacing:0.01em;}
+  .sec-note{color:var(--grey); font-size:13.5px; margin:-6px 0 16px;}
+
+  .stat-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:4px; overflow:hidden; margin:14px 0;}
+  @media (max-width:480px){.stat-grid{grid-template-columns:repeat(2,1fr);}}
+  .stat{background:var(--surface); padding:14px 8px; text-align:center;}
+  .stat .num{font-family:'IBM Plex Mono', monospace; font-size:19px; font-weight:600; color:var(--chalk); display:block;}
+  .stat .lbl{font-size:10.5px; color:var(--grey); text-transform:uppercase; letter-spacing:0.05em; margin-top:4px; display:block;}
+
+  .log-row{display:flex; gap:8px; align-items:center; flex-wrap:wrap;}
+  .log-input{
+    width:80px; background:var(--surface2); border:1px solid var(--line); border-radius:3px; color:var(--chalk);
+    font-family:'IBM Plex Mono', monospace; font-size:14px; padding:9px 10px;
+  }
+  .log-input:focus{outline:none; border-color:var(--moss);}
+  .log-input-lbl{font-size:12px; color:var(--grey); margin-right:-4px;}
+  .log-save-btn{
+    font-family:'IBM Plex Mono', monospace; font-size:12.5px; color:var(--chalk); background:var(--moss);
+    border:none; border-radius:3px; padding:9px 14px; cursor:pointer;
+  }
+  .log-save-btn:active{transform:scale(0.97);}
+
+  .empty-note{color:var(--grey); font-size:13.5px; padding:16px 0;}
+
+  select.pick-select{
+    width:100%; font-family:'IBM Plex Mono', monospace; font-size:13.5px; color:var(--chalk); background:var(--surface2);
+    border:1px solid var(--line); border-radius:4px; padding:10px 12px; margin-bottom:16px; appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239A9C97' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 12px center; background-size:16px;
+  }
+  select.pick-select:focus{outline:none; border-color:var(--moss);}
+
+  .pick-row{display:flex; flex-wrap:wrap; gap:7px; margin-bottom:16px;}
+  .pick-chip{
+    font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--chalk); background:var(--surface);
+    border:1px solid var(--line); border-radius:20px; padding:8px 14px; cursor:pointer; user-select:none;
+  }
+  .pick-chip.active{background:var(--rust); border-color:var(--rust);}
+
+  .chart-block{margin-bottom:18px;}
+  .chart-block:last-child{margin-bottom:0;}
+  .chart-label{font-family:'IBM Plex Mono', monospace; font-size:10.5px; letter-spacing:0.08em; text-transform:uppercase; color:var(--grey); margin-bottom:6px;}
+  .chart-wrap{background:var(--surface); border:1px solid var(--line); border-radius:5px; padding:14px 12px 10px;}
+  .chart-svg{width:100%; height:auto; display:block; touch-action:manipulation;}
+  .chart-svg .grid-line{stroke:var(--line); stroke-width:1;}
+  .chart-svg .axis-text{fill:var(--grey); font-family:'IBM Plex Mono', monospace; font-size:9px;}
+  .chart-svg .chart-line{fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;}
+  .chart-svg .chart-dot{cursor:pointer;}
+  .chart-svg .chart-hit{fill:transparent; cursor:pointer;}
+  .chart-svg .chart-label-text{font-family:'IBM Plex Mono', monospace; font-size:10.5px; font-weight:600;}
+  .chart-caption{
+    margin-top:8px; font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:var(--grey);
+    min-height:16px;
+  }
+  .chart-caption b{color:var(--chalk);}
+  .accent-rust{stroke:var(--rust);} .fill-rust{fill:var(--rust);}
+  .accent-moss{stroke:var(--moss);} .fill-moss{fill:var(--moss);}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <a class="back-link" href="index.html">← Volver a la rutina</a>
+    <h1 class="title display">Progreso</h1>
+  </header>
+
+  <section id="peso-corporal">
+    <div class="sec-head">
+      <span class="sec-num mono">01</span>
+      <h2 class="sec-title display">Peso corporal</h2>
+    </div>
+    <p class="sec-note">Registra tu peso una vez por semana, mismo día y condiciones, para comparar bien.</p>
+    <div class="log-row">
+      <span class="log-input-lbl">kg</span>
+      <input type="number" class="log-input" id="bwInput" placeholder="0" min="0" step="0.1">
+      <button class="log-save-btn" id="bwSaveBtn">Guardar registro</button>
+    </div>
+    <div class="stat-grid" id="bwStats"></div>
+    <div id="bwChartArea"></div>
+  </section>
+
+  <section id="fuerza">
+    <div class="sec-head">
+      <span class="sec-num mono">02</span>
+      <h2 class="sec-title display">Ganancia de fuerza</h2>
+    </div>
+    <p class="sec-note">Se arma sola con lo que ya registras en "Registrar peso de hoy" dentro de cada ejercicio.</p>
+    <div id="strengthArea"></div>
+  </section>
+
+  <section id="ritmo">
+    <div class="sec-head">
+      <span class="sec-num mono">03</span>
+      <h2 class="sec-title display">Ritmo funcional</h2>
+    </div>
+    <p class="sec-note">Se arma sola con lo que ya registras en "Registrar tiempo del circuito" en D1, D3 y D5.</p>
+    <div id="paceArea"></div>
+  </section>
+</div>
+
+<script>
+/* ---------------- STORAGE: mismas claves que index.html, mismo origen ---------------- */
+function loadJSON(key){ try{ return JSON.parse(localStorage.getItem(key)) || {}; }catch(e){ return {}; } }
+function loadArray(key){ try{ return JSON.parse(localStorage.getItem(key)) || []; }catch(e){ return []; } }
+function saveJSON(key, obj){ try{ localStorage.setItem(key, JSON.stringify(obj)); }catch(e){} }
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+
+const WEIGHTLOG_KEY = 'plan_v8_weightlog';
+const TIMELOG_KEY = 'plan_v8_timelog';
+const BODYWEIGHT_KEY = 'plan_v1_bodyweight';
+const weightLog = loadJSON(WEIGHTLOG_KEY);       // { exerciseName: [{date,weight,reps}] }
+const timeLog = loadJSON(TIMELOG_KEY);           // { blockKey: [{date,seconds}] }
+let bodyweightLog = loadArray(BODYWEIGHT_KEY);   // [{date, weight}]
+
+function fmtTime(sec){ const m = Math.floor(sec/60), s = sec%60; return `${m}:${String(s).padStart(2,'0')}`; }
+
+/* Los 3 circuitos con tiempo de la rutina fija (ver DAYS_DATA en index.html) — se
+   listan a mano acá para no duplicar toda la rutina en esta página. Si algún día
+   cambian los bloques de circuito en index.html, actualizar esta lista también. */
+const TIMELOG_META = [
+  {key:'d1-finisher', label:'D1 · Finisher (Empuje)'},
+  {key:'d3-finisher', label:'D3 · Finisher (Piernas)'},
+  {key:'d5-circuitoB', label:'D5 · Circuito principal (Funcional)'},
+];
+
+/* ---------------- GRÁFICO DE LÍNEA (SVG, una sola serie por gráfico) ----------------
+   Un eje: nunca se mezclan dos magnitudes distintas (peso y reps van en gráficos
+   separados). Marca directa solo en el último punto; el resto se lee tocando/
+   clickeando el punto — más fiable en móvil que un hover que no existe al tacto. */
+let chartSeq = 0;
+function lineChartSVG(points, opts){
+  opts = opts || {};
+  const colorClass = opts.colorClass || 'accent-rust';
+  const fillClass = opts.fillClass || 'fill-rust';
+  const formatY = opts.formatY || (v=>String(v));
+  const formatCaption = opts.formatCaption || ((p)=>`${p.date}: ${formatY(p.y)}`);
+  const id = 'chart' + (chartSeq++);
+
+  if(points.length === 0) return '<p class="empty-note">Sin registros todavía.</p>';
+  if(points.length === 1){
+    return `<p class="empty-note">Un solo registro (${formatY(points[0].y)}) — vuelve a registrar para ver la tendencia.</p>`;
+  }
+
+  const W = 340, H = 130, padL = 34, padR = 14, padT = 16, padB = 22;
+  const ys = points.map(p=>p.y);
+  const minY = Math.min(...ys), maxY = Math.max(...ys);
+  const rangeY = (maxY - minY) || 1;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const stepX = points.length > 1 ? plotW / (points.length - 1) : 0;
+
+  const coords = points.map((p,i)=>({
+    x: padL + i*stepX,
+    y: padT + plotH - ((p.y - minY) / rangeY) * plotH,
+    ...p
+  }));
+
+  const gridVals = [minY, (minY+maxY)/2, maxY];
+  const gridLines = gridVals.map(v=>{
+    const y = padT + plotH - ((v - minY) / rangeY) * plotH;
+    return `<line class="grid-line" x1="${padL}" y1="${y.toFixed(1)}" x2="${W-padR}" y2="${y.toFixed(1)}"/>
+      <text class="axis-text" x="${padL-6}" y="${(y+3).toFixed(1)}" text-anchor="end">${formatY(Math.round(v*10)/10)}</text>`;
+  }).join('');
+
+  const pathD = coords.map((c,i)=> (i===0?'M':'L') + c.x.toFixed(1) + ' ' + c.y.toFixed(1)).join(' ');
+  const last = coords[coords.length-1];
+  const dots = coords.map((c,i)=>`
+    <circle class="chart-dot ${fillClass}" data-idx="${i}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3"></circle>
+    <circle class="chart-hit" data-idx="${i}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="14"></circle>
+  `).join('');
+  const lastLabel = `<text class="chart-label-text ${fillClass}" x="${last.x.toFixed(1)}" y="${Math.max(10,last.y-9).toFixed(1)}" text-anchor="${points.length>3?'end':'middle'}">${formatY(last.y)}</text>`;
+  const xFirst = `<text class="axis-text" x="${padL}" y="${H-4}" text-anchor="start">${points[0].date.slice(5)}</text>`;
+  const xLast = `<text class="axis-text" x="${W-padR}" y="${H-4}" text-anchor="end">${points[points.length-1].date.slice(5)}</text>`;
+
+  const captionsJSON = JSON.stringify(points.map(formatCaption)).replace(/</g,'\\u003c');
+
+  return `
+    <svg class="chart-svg" id="${id}" viewBox="0 0 ${W} ${H}" data-captions='${captionsJSON}'>
+      ${gridLines}
+      <path class="chart-line ${colorClass}" d="${pathD}"/>
+      ${dots}${lastLabel}${xFirst}${xLast}
+    </svg>
+    <div class="chart-caption" id="${id}-caption"><b>${formatCaption(points[points.length-1])}</b></div>
+  `;
+}
+
+document.addEventListener('click', (e)=>{
+  const el = e.target.closest('.chart-dot, .chart-hit');
+  if(!el) return;
+  const svg = el.closest('.chart-svg');
+  if(!svg) return;
+  const captions = JSON.parse(svg.dataset.captions);
+  const idx = parseInt(el.dataset.idx, 10);
+  const capEl = document.getElementById(svg.id + '-caption');
+  if(capEl && captions[idx] !== undefined) capEl.innerHTML = `<b>${captions[idx]}</b>`;
+});
+
+/* ---------------- PESO CORPORAL ---------------- */
+function logBodyweightEntry(weight){
+  const date = todayStr();
+  const idx = bodyweightLog.findIndex(e=>e.date===date);
+  if(idx >= 0) bodyweightLog[idx].weight = weight;
+  else bodyweightLog.push({date, weight});
+  bodyweightLog.sort((a,b)=>a.date.localeCompare(b.date));
+  saveJSON(BODYWEIGHT_KEY, bodyweightLog);
+}
+
+function renderBodyweight(){
+  const statsEl = document.getElementById('bwStats');
+  const chartEl = document.getElementById('bwChartArea');
+  if(bodyweightLog.length === 0){
+    statsEl.innerHTML = '';
+    chartEl.innerHTML = '<p class="empty-note">Registra tu peso arriba para empezar a ver tu progreso.</p>';
+    return;
+  }
+  const first = bodyweightLog[0], last = bodyweightLog[bodyweightLog.length-1];
+  const totalChange = +(last.weight - first.weight).toFixed(1);
+  const days = Math.max(1, (new Date(last.date) - new Date(first.date)) / 86400000);
+  const weeklyRate = bodyweightLog.length >= 2 ? totalChange / (days/7) : 0;
+  const arrow = totalChange < 0 ? '↓' : (totalChange > 0 ? '↑' : '→');
+
+  statsEl.innerHTML = `
+    <div class="stat"><span class="num mono">${last.weight}kg</span><span class="lbl">Peso actual</span></div>
+    <div class="stat"><span class="num mono">${arrow} ${Math.abs(totalChange).toFixed(1)}kg</span><span class="lbl">Cambio total</span></div>
+    <div class="stat"><span class="num mono">${weeklyRate>=0?'+':''}${weeklyRate.toFixed(2)}kg</span><span class="lbl">Ritmo / semana</span></div>
+    <div class="stat"><span class="num mono">${bodyweightLog.length}</span><span class="lbl">Registros</span></div>
+  `;
+  chartEl.innerHTML = `<div class="chart-wrap">${lineChartSVG(
+    bodyweightLog.map(e=>({date:e.date, y:e.weight})),
+    { formatY:v=>`${v}kg`, formatCaption:p=>`${p.date}: ${p.y}kg` }
+  )}</div>`;
+}
+
+document.getElementById('bwSaveBtn').addEventListener('click', ()=>{
+  const input = document.getElementById('bwInput');
+  const w = parseFloat(input.value);
+  if(!w || w<=0) return;
+  logBodyweightEntry(w);
+  input.value = '';
+  renderBodyweight();
+});
+renderBodyweight();
+
+/* ---------------- GANANCIA DE FUERZA ---------------- */
+function renderStrength(){
+  const el = document.getElementById('strengthArea');
+  const names = Object.keys(weightLog).filter(n=>(weightLog[n]||[]).length >= 2);
+  if(names.length === 0){
+    el.innerHTML = '<p class="empty-note">Todavía no hay suficientes registros (mínimo 2 sesiones en el mismo ejercicio).</p>';
+    return;
+  }
+  names.sort((a,b)=>weightLog[b].length - weightLog[a].length);
+
+  el.innerHTML = `
+    <select class="pick-select" id="strengthSelect">
+      ${names.map(n=>`<option value="${n.replace(/"/g,'&quot;')}">${n} (${weightLog[n].length} registros)</option>`).join('')}
+    </select>
+    <div id="strengthChartArea"></div>
+  `;
+
+  const selectEl = document.getElementById('strengthSelect');
+  function renderChosen(){
+    const hist = weightLog[selectEl.value] || [];
+    const isBodyweight = hist.every(e=>e.weight === 0);
+    const chartArea = document.getElementById('strengthChartArea');
+    let html = '';
+    if(!isBodyweight){
+      html += `<div class="chart-block">
+        <div class="chart-label">Peso (kg)</div>
+        <div class="chart-wrap">${lineChartSVG(
+          hist.map(e=>({date:e.date, y:e.weight})),
+          { formatY:v=>`${v}kg`, formatCaption:p=>`${p.date}: ${p.y}kg` }
+        )}</div>
+      </div>`;
+    }
+    html += `<div class="chart-block">
+      <div class="chart-label">Repeticiones</div>
+      <div class="chart-wrap">${lineChartSVG(
+        hist.map(e=>({date:e.date, y:e.reps})),
+        { colorClass:'accent-moss', fillClass:'fill-moss', formatY:v=>`${v}`, formatCaption:p=>`${p.date}: ${p.y} reps` }
+      )}</div>
+    </div>`;
+    chartArea.innerHTML = html;
+  }
+  selectEl.addEventListener('change', renderChosen);
+  renderChosen();
+}
+renderStrength();
+
+/* ---------------- RITMO FUNCIONAL ---------------- */
+function renderPace(){
+  const el = document.getElementById('paceArea');
+  const available = TIMELOG_META.filter(m=>(timeLog[m.key]||[]).length >= 2);
+  if(available.length === 0){
+    el.innerHTML = '<p class="empty-note">Todavía no hay suficientes registros (mínimo 2 sesiones) en los circuitos funcionales de D1, D3 o D5.</p>';
+    return;
+  }
+
+  el.innerHTML = `
+    <div class="pick-row" id="pacePicker">
+      ${available.map((m,i)=>`<div class="pick-chip${i===0?' active':''}" data-key="${m.key}">${m.label}</div>`).join('')}
+    </div>
+    <div id="paceChartArea"></div>
+  `;
+
+  function renderChosen(key){
+    const hist = timeLog[key] || [];
+    document.getElementById('paceChartArea').innerHTML = `<div class="chart-wrap">${lineChartSVG(
+      hist.map(e=>({date:e.date, y:e.seconds})),
+      { colorClass:'accent-moss', fillClass:'fill-moss', formatY:v=>fmtTime(Math.round(v)), formatCaption:p=>`${p.date}: ${fmtTime(p.y)}` }
+    )}</div>`;
+  }
+
+  document.getElementById('pacePicker').addEventListener('click', (e)=>{
+    const chip = e.target.closest('.pick-chip');
+    if(!chip) return;
+    document.querySelectorAll('#pacePicker .pick-chip').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');
+    renderChosen(chip.dataset.key);
+  });
+
+  renderChosen(available[0].key);
+}
+renderPace();
+</script>
+
+</body>
+</html>

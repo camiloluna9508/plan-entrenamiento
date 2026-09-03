@@ -71,10 +71,11 @@
     text-decoration:none; flex-shrink:0;
   }
   .qn:hover{color:var(--chalk); border-color:var(--grey);}
+  .qn-progreso{color:var(--rust); border-color:var(--rust-dim);}
 
   /* WEEKLY BAR */
   .rack{margin:18px 0 0; border:1px solid var(--line); background:var(--surface); border-radius:4px; padding:16px 18px 18px;}
-  .rack-head{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px;}
+  .rack-head{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px; flex-wrap:wrap; gap:8px;}
   .rack-label{font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.12em; text-transform:uppercase; color:var(--grey);}
   .rack-count{font-family:'IBM Plex Mono', monospace; font-size:13px; color:var(--chalk);}
   .bar-track{position:relative; display:flex; align-items:center; height:34px;}
@@ -132,7 +133,7 @@
   .day-sub{font-size:13.5px; color:var(--grey); margin:0 0 18px;}
 
   .day-warmup{background:var(--surface); border:1px solid var(--line); border-radius:5px; padding:14px 16px; margin-bottom:22px;}
-  .day-warmup .wu-head{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px;}
+  .day-warmup .wu-head{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px; flex-wrap:wrap;}
   .day-warmup .wu-label{font-family:'IBM Plex Mono', monospace; font-size:10.5px; letter-spacing:0.1em; text-transform:uppercase; color:var(--rust);}
   .wu-shuffle-btn{
     font-family:'IBM Plex Mono', monospace; font-size:10.5px; color:var(--chalk);
@@ -150,14 +151,25 @@
 
   /* EXERCISE CARD */
   .ex-list{display:flex; flex-direction:column; gap:8px;}
-  .ex-card{background:var(--surface); border:1px solid var(--line); border-radius:5px; overflow:hidden;}
-  .ex-head{display:flex; align-items:center; gap:10px; padding:12px 12px;}
+  .ex-card{background:var(--surface); border:1px solid var(--line); border-radius:5px; overflow:hidden; transition:border-color .4s ease;}
+  .ex-card.done{border-color:var(--rust);}
+  .ex-head{display:flex; align-items:center; gap:10px; padding:12px 12px; position:relative; overflow:hidden;}
+  .ex-head::before{
+    content:""; position:absolute; inset:0; background:var(--rust); transform-origin:left; transform:scaleX(0);
+    transition:transform .5s cubic-bezier(.65,0,.35,1); z-index:0;
+  }
+  .ex-card.done .ex-head::before{transform:scaleX(1);}
+  .ex-head > *{position:relative; z-index:1;}
   .ex-check{
     appearance:none; -webkit-appearance:none; width:19px; height:19px; min-width:19px;
     border:1px solid var(--grey); border-radius:3px; cursor:pointer; position:relative; background:transparent;
+    transition:background-color .2s ease, border-color .2s ease;
   }
-  .ex-check:checked{background:var(--moss); border-color:var(--moss);}
+  .ex-check:checked{background:var(--rust); border-color:var(--rust);}
   .ex-check:checked::after{content:""; position:absolute; left:6px; top:3px; width:4px; height:8px; border:solid var(--chalk); border-width:0 2px 2px 0; transform:rotate(45deg);}
+  .ex-card.done .ex-check{background:var(--chalk); border-color:var(--chalk);}
+  .ex-card.done .ex-check::after{border-color:var(--rust);}
+  .ex-card.done .ex-reps, .ex-card.done .ex-chevron{color:var(--chalk);}
   .ex-main{flex:1; min-width:0; cursor:pointer;}
   .ex-name{font-size:14.5px; color:var(--chalk); font-weight:500;}
   .ex-variant-tag{
@@ -298,21 +310,16 @@
 <div class="wrap">
 
   <header>
-    <p class="eyebrow">Ficha de entrenamiento — 31 años · Intermedio</p>
     <h1 class="title display">Fuerza<br>+ Funcional</h1>
-    <p class="subtitle">Recomposición corporal: perder grasa y ganar músculo en simultáneo. 5 días de gimnasio y un día 100% funcional.</p>
     <div class="profile-row">
       <span class="chip"><b>92 kg</b> · 175 cm</span>
-      <span class="chip">Gimnasio completo</span>
-      <span class="chip">Trabajo sedentario</span>
     </div>
 
     <div class="quicknav">
       <a class="qn" href="#nutricion">Nutrición</a>
-      <a class="qn" href="#calentamiento">Calentamiento</a>
       <a class="qn" href="#rutina">Rutina</a>
       <a class="qn" href="#constructor">A medida</a>
-      <a class="qn" href="#cuidado">Articulaciones</a>
+      <a class="qn qn-progreso" href="progreso.html">Progreso →</a>
     </div>
 
     <div class="rack">
@@ -350,19 +357,10 @@
     </ul>
   </section>
 
-  <!-- CALENTAMIENTO -->
-  <section id="calentamiento">
-    <div class="sec-head">
-      <span class="sec-num mono">02</span>
-      <h2 class="sec-title display">Calentamiento</h2>
-    </div>
-    <p class="sec-note">El calentamiento cambia según el tipo de día — empuje/tirón, piernas o funcional — para activar justo lo que vas a entrenar. Lo verás al abrir cada día en la sección "Rutina semanal" de abajo.</p>
-  </section>
-
   <!-- RUTINA -->
   <section id="rutina">
     <div class="sec-head">
-      <span class="sec-num mono">03</span>
+      <span class="sec-num mono">02</span>
       <h2 class="sec-title display">Rutina semanal</h2>
     </div>
     <p class="sec-note">Toca un ejercicio para ver cómo se hace o cambiarlo por una alternativa. Marca la casilla al completarlo.</p>
@@ -373,66 +371,20 @@
   <!-- CONSTRUCTOR PERSONALIZADO -->
   <section id="constructor">
     <div class="sec-head">
-      <span class="sec-num mono">04</span>
+      <span class="sec-num mono">03</span>
       <h2 class="sec-title display">Entreno a medida</h2>
     </div>
-    <p class="sec-note">Elige uno o más músculos y arma tu propia sesión con ejercicios reales de la base de datos. Cada uno se puede cambiar por otra variante igual que en la rutina semanal.</p>
-    <div class="muscle-picker" id="musclePicker"></div>
-    <div class="muscle-picker" id="equipPicker" style="margin-top:8px;"></div>
-    <div id="builderResults"></div>
-  </section>
-
-  <!-- CUIDADO ARTICULAR -->
-  <section id="cuidado">
-    <div class="sec-head">
-      <span class="sec-num mono">05</span>
-      <h2 class="sec-title display">Cuidado articular</h2>
-    </div>
-    <div class="care-grid">
-      <div class="care-item"><span class="care-mark mono">→</span><span class="care-text">Puedes saltar, hacer burpees completos y ejercicios de impacto con normalidad — tu rodilla y hombro los toleran bien la mayoría de los días.</span></div>
-      <div class="care-item"><span class="care-mark mono">→</span><span class="care-text">Calienta rodilla y hombro <b>5-10 min</b> antes de cada sesión de todas formas, es buena práctica general.</span></div>
-      <div class="care-item"><span class="care-mark mono">→</span><span class="care-text">Si un día puntual sientes <b>molestia</b> (no solo fatiga), ese día cambia a la variante de menor impacto — no hace falta evitarla siempre.</span></div>
-    </div>
-  </section>
-
-  <section id="progreso">
-    <div class="sec-head">
-      <span class="sec-num mono">06</span>
-      <h2 class="sec-title display">Progreso</h2>
-    </div>
-    <p class="sec-note">Registra tu peso corporal una vez por semana. El resto de esta sección se arma solo, a partir de lo que ya vas registrando en cada ejercicio (peso) y en los circuitos funcionales (tiempo).</p>
-
-    <div class="progress-block">
-      <div class="progress-block-head">
-        <h3 class="progress-block-title">Peso corporal</h3>
-      </div>
-      <div class="log-row">
-        <span class="log-input-lbl">kg</span>
-        <input type="number" class="log-input" id="bwInput" placeholder="0" min="0" step="0.1">
-        <button class="log-save-btn" id="bwSaveBtn">Guardar registro de esta semana</button>
-      </div>
-      <div class="stat-grid bw-stat-grid" id="bwStats"></div>
-      <div class="sparkline-wrap" id="bwChart"></div>
-      <div class="bw-history" id="bwHistory"></div>
-    </div>
-
-    <div class="progress-block">
-      <div class="progress-block-head">
-        <h3 class="progress-block-title">Ganancia de fuerza</h3>
-      </div>
-      <div id="strengthAnalysis" class="analysis-list"></div>
-    </div>
-
-    <div class="progress-block">
-      <div class="progress-block-head">
-        <h3 class="progress-block-title">Ritmo y resistencia (funcional)</h3>
-      </div>
-      <div id="paceAnalysis" class="analysis-list"></div>
+    <button class="wu-shuffle-btn" id="builderSectionToggle">Abrir entreno a medida</button>
+    <div id="builderSectionBody" style="display:none; margin-top:14px;">
+      <p class="sec-note">Elige uno o más músculos y arma tu propia sesión con ejercicios reales de la base de datos.</p>
+      <div class="muscle-picker" id="musclePicker"></div>
+      <div class="muscle-picker" id="equipPicker" style="margin-top:8px;"></div>
+      <div id="builderResults"></div>
     </div>
   </section>
 
   <footer>
-    <p>Esta ficha es una guía general basada en principios de entrenamiento de fuerza y nutrición. Ajusta según cómo responda tu cuerpo. Si el dolor de rodilla u hombro empeora o se vuelve constante, consulta a un fisioterapeuta o médico deportivo antes de continuar. Diagramas musculares: Wikimedia Commons, licencia CC BY-SA / dominio público. Fotos y gifs animados de ejercicios: <b>© Gym visual — <a href="https://gymvisual.com/" target="_blank" rel="noopener" style="color:inherit;">gymvisual.com</a></b>, usados vía <a href="https://github.com/hasaneyldrm/exercises-dataset" target="_blank" rel="noopener" style="color:inherit;">hasaneyldrm/exercises-dataset</a>.</p>
+    <p>© Gym visual — <a href="https://gymvisual.com/" target="_blank" rel="noopener" style="color:inherit;">gymvisual.com</a> (fotos y gifs de ejercicios)</p>
     <button class="reset-btn" id="resetBtn">Reiniciar todo el progreso guardado</button>
   </footer>
 
@@ -1193,7 +1145,7 @@ function mediaColHTML(exerciseName, muscleKey){
   return `
     <div data-role="local-wrap">
       <div class="ex-thumb">${localTag}</div>
-      <div class="ex-credit">${exerciseName}<br><span style="color:var(--moss)">Archivo local</span></div>
+      <div class="ex-credit">${exerciseName}</div>
     </div>
     ${fallbackWrap}
   `;
@@ -1304,182 +1256,6 @@ function renderTimeHistory(box, blockKey){
   }
 }
 
-/* ---------------- PESO CORPORAL SEMANAL + ANÁLISIS DE PROGRESO ----------------
-   Tres piezas independientes que se arman solas con datos que ya existen:
-   1) Peso corporal: registro nuevo, uno por semana, para ver avance de pérdida de grasa.
-   2) Ganancia de fuerza: lee weightLog (ya se llena desde cada tarjeta de ejercicio).
-   3) Ritmo/cardio: lee timeLog (ya se llena desde los circuitos funcionales D1/D3/D5). */
-function loadArray(key){ try{ return JSON.parse(localStorage.getItem(key)) || []; }catch(e){ return []; } }
-
-const BODYWEIGHT_KEY = 'plan_v1_bodyweight';
-let bodyweightLog = loadArray(BODYWEIGHT_KEY); // [{date, weight}] ordenado por fecha ascendente
-
-function logBodyweightEntry(weight){
-  const date = todayStr();
-  const idx = bodyweightLog.findIndex(e=>e.date===date);
-  if(idx >= 0) bodyweightLog[idx].weight = weight;
-  else bodyweightLog.push({date, weight});
-  bodyweightLog.sort((a,b)=>a.date.localeCompare(b.date));
-  saveJSON(BODYWEIGHT_KEY, bodyweightLog);
-}
-
-function computeBodyweightStats(){
-  if(bodyweightLog.length === 0) return null;
-  const first = bodyweightLog[0], last = bodyweightLog[bodyweightLog.length-1];
-  const totalChange = +(last.weight - first.weight).toFixed(1);
-  const days = Math.max(1, (new Date(last.date) - new Date(first.date)) / 86400000);
-  const weeklyRate = bodyweightLog.length >= 2 ? totalChange / (days/7) : 0;
-  return { current: last.weight, totalChange, weeklyRate, entries: bodyweightLog.length };
-}
-
-function sparklineSVG(points){
-  const w = 320, h = 64, pad = 8;
-  if(points.length === 0) return '';
-  if(points.length === 1){
-    return `<div class="sparkline-empty">Un solo registro (${points[0].y}kg) — vuelve la próxima semana para ver la tendencia.</div>`;
-  }
-  const ys = points.map(p=>p.y);
-  const minY = Math.min(...ys), maxY = Math.max(...ys);
-  const rangeY = (maxY - minY) || 1;
-  const stepX = (w - pad*2) / (points.length - 1);
-  const coords = points.map((p,i)=>({
-    x: pad + i*stepX,
-    y: h - pad - ((p.y - minY) / rangeY) * (h - pad*2),
-    ...p
-  }));
-  const pathD = coords.map((c,i)=> (i===0?'M':'L') + c.x.toFixed(1) + ' ' + c.y.toFixed(1)).join(' ');
-  const dots = coords.map(c=>`<circle class="spark-dot" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3"><title>${c.label}: ${c.y}kg</title></circle>`).join('');
-  const lastC = coords[coords.length-1];
-  const label = `<text class="spark-label" x="${lastC.x.toFixed(1)}" y="${Math.max(10, lastC.y-8).toFixed(1)}" text-anchor="end">${lastC.y}kg</text>`;
-  return `<svg class="sparkline-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
-    <line class="spark-baseline" x1="${pad}" y1="${h-pad}" x2="${w-pad}" y2="${h-pad}"/>
-    <path class="spark-line" d="${pathD}"/>
-    ${dots}${label}
-  </svg>`;
-}
-
-function renderBodyweight(){
-  const statsEl = document.getElementById('bwStats');
-  const chartEl = document.getElementById('bwChart');
-  const histEl = document.getElementById('bwHistory');
-  if(!statsEl) return; // permite reusar el archivo aunque falte la sección (defensivo, no debería pasar)
-
-  const stats = computeBodyweightStats();
-  if(!stats){
-    statsEl.innerHTML = '';
-    chartEl.innerHTML = `<p class="sec-note" style="margin:0;">Registra tu peso arriba para empezar a ver tu progreso acá.</p>`;
-    histEl.innerHTML = '';
-    return;
-  }
-  const arrow = stats.totalChange < 0 ? '↓' : (stats.totalChange > 0 ? '↑' : '→');
-  statsEl.innerHTML = `
-    <div class="stat"><span class="num mono">${stats.current}kg</span><span class="lbl">Peso actual</span></div>
-    <div class="stat"><span class="num mono">${arrow} ${Math.abs(stats.totalChange).toFixed(1)}kg</span><span class="lbl">Cambio total</span></div>
-    <div class="stat"><span class="num mono">${stats.weeklyRate>=0?'+':''}${stats.weeklyRate.toFixed(2)}kg</span><span class="lbl">Ritmo / semana</span></div>
-    <div class="stat"><span class="num mono">${stats.entries}</span><span class="lbl">Registros</span></div>
-  `;
-  chartEl.innerHTML = sparklineSVG(bodyweightLog.map(e=>({y:e.weight, label:e.date})));
-  histEl.innerHTML = bodyweightLog.slice(-8).reverse().map(e=>
-    `<div class="log-entry"><span>${e.date.slice(5)}</span><b>${e.weight}kg</b></div>`
-  ).join('');
-}
-
-function analysisItemHTML(name, cls, icon, detail){
-  return `<div class="analysis-item ${cls}">
-    <span class="analysis-icon">${icon}</span>
-    <div class="analysis-body">
-      <div class="analysis-name">${name}</div>
-      <div class="analysis-detail">${detail}</div>
-    </div>
-  </div>`;
-}
-
-function renderStrengthAnalysis(){
-  const el = document.getElementById('strengthAnalysis');
-  if(!el) return;
-  const names = Object.keys(weightLog).filter(n=>(weightLog[n]||[]).length >= 2);
-  if(names.length === 0){
-    el.innerHTML = `<p class="sec-note" style="margin:0;">Todavía no hay suficientes registros (mínimo 2 sesiones en el mismo ejercicio). Usa "Registrar peso de hoy" dentro de cada ejercicio de la rutina.</p>`;
-    return;
-  }
-  names.sort((a,b)=>weightLog[b].length - weightLog[a].length);
-  el.innerHTML = names.map(name=>{
-    const hist = weightLog[name];
-    const first = hist[0], last = hist[hist.length-1];
-    const deltaW = +(last.weight - first.weight).toFixed(1);
-    const deltaR = last.reps - first.reps;
-    const isBodyweight = first.weight === 0 && last.weight === 0;
-    let cls, icon, detail;
-    if(isBodyweight){
-      if(deltaR > 0){ cls='good'; icon='📈'; detail=`+${deltaR} reps (${first.reps}→${last.reps}) en ${hist.length} registros — peso corporal`; }
-      else if(deltaR === 0){ cls='neutral'; icon='→'; detail=`Estable en ${last.reps} reps — ${hist.length} registros`; }
-      else { cls='attn'; icon='↘'; detail=`${deltaR} reps (${first.reps}→${last.reps}) — normal si fue una sesión más suave`; }
-    } else if(deltaW > 0){
-      cls='good'; icon='📈'; detail=`+${deltaW}kg (${first.weight}→${last.weight}kg) en ${hist.length} registros`;
-    } else if(deltaW === 0 && deltaR > 0){
-      cls='good'; icon='📈'; detail=`Mismo peso (${last.weight}kg), +${deltaR} reps en ${hist.length} registros`;
-    } else if(deltaW === 0){
-      cls='neutral'; icon='→'; detail=`Estable en ${last.weight}kg — ${hist.length} registros`;
-    } else {
-      cls='attn'; icon='↘'; detail=`${deltaW}kg (${first.weight}→${last.weight}kg) — normal si fue una descarga`;
-    }
-    return analysisItemHTML(name, cls, icon, detail);
-  }).join('');
-}
-
-function getAllTimeLogKeys(){
-  const keys = [];
-  days.forEach(d=>{
-    DAYS_DATA[d].blocks.forEach(b=>{ if(b.timeLogKey) keys.push(`d${d}-${b.timeLogKey}`); });
-  });
-  return keys;
-}
-
-function timeLogLabel(blockKey){
-  const m = blockKey.match(/^d(\d)-(.+)$/);
-  if(!m) return blockKey;
-  const day = DAYS_DATA[m[1]];
-  const block = day.blocks.find(b=>b.timeLogKey === m[2]);
-  return `D${m[1]} · ${block ? block.label : m[2]} (${day.name.split('—')[0].trim()})`;
-}
-
-function renderPaceAnalysis(){
-  const el = document.getElementById('paceAnalysis');
-  if(!el) return;
-  const keys = getAllTimeLogKeys().filter(k=>(timeLog[k]||[]).length >= 2);
-  if(keys.length === 0){
-    el.innerHTML = `<p class="sec-note" style="margin:0;">Todavía no hay suficientes registros (mínimo 2 sesiones) en los circuitos funcionales de D1, D3 o D5. Usa "⏱ Registrar tiempo del circuito" al terminar uno.</p>`;
-    return;
-  }
-  el.innerHTML = keys.map(k=>{
-    const hist = timeLog[k];
-    const first = hist[0], last = hist[hist.length-1];
-    const delta = last.seconds - first.seconds;
-    let cls, icon, detail;
-    if(delta < 0){
-      cls='good'; icon='⚡'; detail=`${fmtTime(Math.abs(delta))} más rápido (${fmtTime(first.seconds)}→${fmtTime(last.seconds)}) en ${hist.length} registros — buena señal de mejora cardiovascular`;
-    } else if(delta === 0){
-      cls='neutral'; icon='→'; detail=`Mismo tiempo, ${fmtTime(last.seconds)} — ${hist.length} registros`;
-    } else {
-      cls='attn'; icon='↘'; detail=`${fmtTime(delta)} más lento (${fmtTime(first.seconds)}→${fmtTime(last.seconds)}) — normal si subiste peso o rondas`;
-    }
-    return analysisItemHTML(timeLogLabel(k), cls, icon, detail);
-  }).join('');
-}
-
-document.getElementById('bwSaveBtn').addEventListener('click', ()=>{
-  const input = document.getElementById('bwInput');
-  const w = parseFloat(input.value);
-  if(!w || w<=0) return;
-  logBodyweightEntry(w);
-  input.value = '';
-  renderBodyweight();
-});
-
-renderBodyweight();
-renderStrengthAnalysis();
-renderPaceAnalysis();
-
 Object.keys(SLOT_DATA).forEach(renderSlotContent);
 
 document.querySelectorAll('[data-role="timelog"]').forEach(box=>{
@@ -1497,7 +1273,6 @@ document.addEventListener('click', (e)=>{
   if(w<=0 && r<=0) return;
   logWeightEntry(name, w, r);
   renderWeightHistory(logBox, name);
-  renderStrengthAnalysis();
   logBox.querySelector('[data-role="log-weight"]').value = '';
   logBox.querySelector('[data-role="log-reps"]').value = '';
 });
@@ -1514,14 +1289,18 @@ document.addEventListener('click', (e)=>{
   if(total<=0) return;
   logTimeEntry(blockKey, total);
   renderTimeHistory(box, blockKey);
-  renderPaceAnalysis();
   box.querySelector('[data-role="tl-min"]').value = '';
   box.querySelector('[data-role="tl-sec"]').value = '';
 });
 
+function syncCardDone(cb){
+  const card = cb.closest('.ex-card');
+  if(card) card.classList.toggle('done', cb.checked);
+}
+
 Object.keys(SLOT_DATA).forEach(slotId=>{
   const cb = document.querySelector(`.ex-check[data-slot="${slotId}"]`);
-  if(cb) cb.checked = !!checkState[slotId];
+  if(cb){ cb.checked = !!checkState[slotId]; syncCardDone(cb); }
 });
 
 // delegados: funcionan para tarjetas de la rutina semanal Y del constructor personalizado
@@ -1549,6 +1328,7 @@ document.addEventListener('change', (e)=>{
   if(!cb) return;
   checkState[cb.dataset.slot] = cb.checked;
   saveJSON(CHECK_KEY, checkState);
+  syncCardDone(cb);
   updatePlates();
 });
 
@@ -1577,6 +1357,16 @@ document.querySelectorAll('.plate').forEach(p=>{
 });
 
 /* ---------------- CONSTRUCTOR PERSONALIZADO ("Entreno a medida") ---------------- */
+// Toda la sección arranca recogida detrás de un botón — los pickers de músculo/equipo
+// no se arman hasta que el usuario la abre, para no sumar peso a la carga inicial.
+const builderSectionToggleEl = document.getElementById('builderSectionToggle');
+const builderSectionBodyEl = document.getElementById('builderSectionBody');
+builderSectionToggleEl.addEventListener('click', ()=>{
+  const isOpen = builderSectionBodyEl.style.display !== 'none';
+  builderSectionBodyEl.style.display = isOpen ? 'none' : 'block';
+  builderSectionToggleEl.textContent = isOpen ? 'Abrir entreno a medida' : 'Cerrar entreno a medida';
+});
+
 const musclePickerEl = document.getElementById('musclePicker');
 const equipPickerEl = document.getElementById('equipPicker');
 const builderResultsEl = document.getElementById('builderResults');
@@ -1652,7 +1442,7 @@ function renderBuilder(){
       const slotId = `dcustom-b0-i${idx}`;
       renderSlotContent(slotId);
       const cb = document.querySelector(`.ex-check[data-slot="${slotId}"]`);
-      if(cb) cb.checked = !!checkState[slotId];
+      if(cb){ cb.checked = !!checkState[slotId]; syncCardDone(cb); }
     });
   }
 }
@@ -1708,7 +1498,7 @@ document.getElementById('resetBtn').addEventListener('click', ()=>{
     localStorage.removeItem(VARIANT_KEY);
     localStorage.removeItem(RANDOMV_KEY);
     checkState = {}; variantState = {}; randomVariantState = {};
-    document.querySelectorAll('.ex-check').forEach(cb=>cb.checked=false);
+    document.querySelectorAll('.ex-check').forEach(cb=>{ cb.checked=false; syncCardDone(cb); });
     Object.keys(SLOT_DATA).forEach(slotId=>{
       if(isFixedDaySlot(slotId)){
         const ex = SLOT_DATA[slotId];

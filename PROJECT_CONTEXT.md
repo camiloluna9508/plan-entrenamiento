@@ -15,8 +15,32 @@ músculo), 5 días de gimnasio + 1 día funcional, molestias ocasionales
 (no limitantes) en rodilla y hombro derecho.
 
 Se construyó de forma **iterativa dentro de una conversación con Claude**,
-pidiendo mejoras sucesivas. No hay backend, no hay build step: es un único
-`.html` autocontenido.
+pidiendo mejoras sucesivas. No hay backend, no hay build step: son dos
+`.html` autocontenidos (`index.html` la rutina, `progreso.html` el
+seguimiento — ver "Dos páginas" más abajo).
+
+**Diseñado mobile-first**: es donde se usa la mayoría del tiempo. Cualquier
+cambio de layout debe revisarse en un viewport angosto (~360px) — filas con
+texto + botón de acción deben poder envolver (`flex-wrap:wrap`) en vez de
+comprimir el botón hasta hacerlo inútil. El texto explicativo se mantiene al
+mínimo a propósito (ver "Filosofía de texto" abajo): esta ficha se usa a
+media sesión de gym, no se lee de corrido.
+
+## Filosofía de texto: mínimo indispensable
+
+Se recortó deliberadamente todo el texto que no cambia la decisión del
+usuario en el momento de entrenar: eyebrow/subtítulo del header, chips
+descriptivos ("Gimnasio completo", "Trabajo sedentario"), la sección
+"Calentamiento" (el calentamiento real ya vive dentro de cada día, esa
+sección solo repetía en prosa lo que la UI ya muestra), "Cuidado articular"
+(consejos generales, no accionables en el momento), y el disclaimer médico
+del footer. **Antes de agregar un párrafo nuevo, preguntar si esa
+información ya se puede inferir de la UI misma** (ej. no hace falta explicar
+qué días cambia el calentamiento — el usuario lo ve al abrir el día).
+Excepción que si se mantiene: la atribución a Gym Visual en el footer, que
+no es texto de relleno sino una condición de la licencia de los gifs (ver
+más abajo) — se dejó en una sola línea, lo más corta posible sin dejar de
+cumplirla.
 
 ## Estado del despliegue
 
@@ -34,7 +58,8 @@ pidiendo mejoras sucesivas. No hay backend, no hay build step: es un único
 
 ```
 gym app/                        ← raíz del repo git (todo lo de abajo se sube)
-├── index.html                  ← la app completa (HTML+CSS+JS inline)
+├── index.html                  ← rutina, calentamiento, entreno a medida (HTML+CSS+JS inline)
+├── progreso.html                ← peso corporal, fuerza, ritmo — página aparte (ver abajo)
 ├── media-config.js             ← 96 ejercicios de la rutina fija → su gif real
 ├── dataset-catalog.js          ← GENERADO: los 1324 ejercicios del dataset
 ├── videos/                     ← GENERADO/vendorizado: 1324 gifs (© Gym visual)
@@ -50,6 +75,58 @@ exercises-dataset/               ← carpeta HERMANA, fuera del repo git, solo
                                     necesita la app en producción, ya está
                                     vendorizada en gym app/videos/)
 ```
+
+## Dos páginas: `index.html` (rutina) + `progreso.html` (seguimiento)
+
+Al principio el seguimiento de progreso vivía como una sección más al final
+de `index.html`. Se movió a una página aparte para que la pantalla principal
+(la que se usa en pleno entrenamiento, en el celular) no cargue con el peso
+extra de gráficos y análisis que solo interesan de vez en cuando.
+
+- `index.html` tiene un link **"Progreso →"** en el `quicknav` del header que
+  apunta a `progreso.html`.
+- Ambas páginas leen/escriben **las mismas claves de `localStorage`**
+  (`plan_v8_weightlog`, `plan_v8_timelog`, `plan_v1_bodyweight`) porque están
+  en el mismo origen — no hace falta ninguna sincronización especial, solo
+  que ambos archivos sigan siendo servidos desde la misma carpeta/dominio.
+- `progreso.html` **duplica** un puñado de utilidades pequeñas
+  (`loadJSON`/`saveJSON`/`todayStr`/`fmtTime`) en vez de importarlas de
+  `index.html` — es intencional, mantiene cada página autocontenida sin
+  necesitar un `<script src>` compartido ni módulos ES.
+- `progreso.html` **hardcodea** `TIMELOG_META` (los 3 circuitos con tiempo:
+  `d1-finisher`, `d3-finisher`, `d5-circuitoB`) en vez de derivarlo de
+  `DAYS_DATA` como hacía el código viejo (`getAllTimeLogKeys`/`timeLogLabel`,
+  ya eliminados de `index.html`) — evita duplicar toda la rutina en la
+  segunda página. **Si cambian los bloques de circuito en `index.html`,
+  actualizar `TIMELOG_META` a mano.**
+- Registrar peso/reps de un ejercicio o tiempo de un circuito **sigue
+  haciéndose desde `index.html`** (dentro de cada tarjeta/circuito, sin
+  cambios) — `progreso.html` solo agrega el registro de **peso corporal**
+  (que antes vivía en la sección movida) y **lee** los otros dos para
+  graficarlos, no los edita.
+
+### Gráficos de línea (`progreso.html`)
+
+Reemplazan el sparkline simple y las listas de texto ("Ganancia de fuerza",
+"Ritmo y resistencia") que había antes. `lineChartSVG(points, opts)` es la
+única función de gráfico, reusada en las 3 secciones:
+
+- **Un eje por gráfico, siempre** — peso y repeticiones de un mismo ejercicio
+  son dos gráficos separados apilados, nunca un solo gráfico con doble eje Y
+  (regla no-negociable de la skill de dataviz: dos magnitudes con escalas
+  distintas son dos gráficos, no un dual-axis).
+- Serie única por gráfico → sin leyenda (el título de la sección ya dice qué
+  es); etiqueta directa solo en el último punto.
+- **Interacción pensada para tacto, no para mouse**: en vez de hover, cada
+  punto tiene un círculo invisible más grande (`r=14`) que al tocarlo/hacer
+  click muestra fecha+valor en un `<div class="chart-caption">` debajo del
+  gráfico. Un hover de escritorio no sirve de nada si el uso real es móvil.
+- Ejercicios de peso corporal (peso siempre 0, ej. burpees) muestran **solo**
+  el gráfico de repeticiones, se omite el de peso (evita un gráfico
+  degenerado en 0 todo el tiempo).
+- Fuerza: selector `<select>` nativo (mejor UX móvil que chips cuando puede
+  haber muchos ejercicios con historial). Ritmo: chips (máximo 3 circuitos,
+  no justifica un select).
 
 `index.html` es autocontenido: todo el CSS y JS están inline en el mismo
 archivo (`<style>` y `<script>` en el `<head>`/`<body>`), sin imports
@@ -150,10 +227,16 @@ Piezas principales, en orden de aparición:
 
 6. **`CUSTOM_CATALOG` / catálogo ampliado ("Entreno a medida")** — dedupe de
    `SLOT_DATA` + los **1324 ejercicios** de `DATASET_CATALOG` (generado por
-   `generate_dataset_catalog.py`). El constructor deja elegir uno o más
-   músculos **y** equipo con chips; la lista de resultados es **desplegable**
-   (`builderExpanded`, botón "Desplegar/Recoger ejercicios") — arranca
-   recogida porque puede haber 100+ tarjetas para un solo músculo.
+   `generate_dataset_catalog.py`). Toda la sección arranca **cerrada** detrás
+   de un botón "Abrir entreno a medida" (`builderSectionToggle` /
+   `builderSectionBody`) — los pickers de músculo/equipo ni se muestran hasta
+   que se abre. Una vez abierto, el constructor deja elegir uno o más
+   músculos **y** equipo con chips; la lista de resultados en sí es **otro**
+   desplegable independiente (`builderExpanded`, botón "Desplegar/Recoger
+   ejercicios") — arranca recogida porque puede haber 100+ tarjetas para un
+   solo músculo. Dos niveles de colapso a propósito: uno para no cargar la
+   sección si no se va a usar, otro para no inundar de tarjetas al elegir un
+   músculo.
 
 7. **Sistema de tarjetas de ejercicio** (`exerciseCardHTML`,
    `renderSlotContent`) — cada ejercicio se renderiza como tarjeta
@@ -169,24 +252,33 @@ Piezas principales, en orden de aparición:
    sin romper el layout — **mejora progresiva**: funciona sin ningún gif
    local, y mejora a medida que hay más cobertura.
 
-9. **Progreso**:
+9. **Registro de datos (se escribe desde `index.html`, se analiza en
+   `progreso.html`)**:
    - `weightLog` (`plan_v8_weightlog`, últimos 20 registros): peso/reps por
-     ejercicio, alimenta el análisis de "Ganancia de fuerza".
+     ejercicio, se llena desde el widget "Registrar peso de hoy" de cada
+     tarjeta.
    - `timeLog` (`plan_v8_timelog`, últimos 20 registros): tiempo por circuito
-     funcional (`d1-finisher`, `d3-finisher`, `d5-circuitoB`), alimenta
-     "Ritmo y resistencia".
-   - `bodyweightLog` (`plan_v1_bodyweight`, nuevo): peso corporal semanal,
-     con stats (cambio total, ritmo kg/semana) y sparkline SVG.
-   - Sección "06 Progreso" arma estos tres análisis solos comparando primer
-     vs. último registro — sube peso/baja tiempo → bueno (verde); estable →
-     neutro; retrocede → neutro/atención (no "malo", puede ser descarga).
-     Ejercicios de peso corporal (peso=0, ej. burpees) comparan reps en vez
-     de kg.
+     funcional (`d1-finisher`, `d3-finisher`, `d5-circuitoB`), se llena desde
+     "Registrar tiempo del circuito".
    - Checks semanales y variante elegida: `localStorage` (`plan_v6_checks`,
      `plan_v6_variant`).
    - **Nada del historial (peso, tiempo, peso corporal) se borra** con
      "Reiniciar progreso" — solo limpia casillas, variantes y el sorteo de
      variantes aleatorias.
+   - Ver "Dos páginas" más arriba para cómo se **muestra**/grafica todo esto
+     (`progreso.html`, gráficos de línea).
+
+10. **Animación de "hecho" al marcar una tarjeta** — al tildar el checkbox de
+    un ejercicio, la cabecera de la tarjeta (`.ex-head`) se rellena de
+    naranja (`--rust`) con una animación de barrido izquierda→derecha
+    (`.ex-head::before` con `transform:scaleX()`, no un simple fade) y el
+    checkbox pasa a blanco/naranja invertido. Mismo criterio de color que ya
+    usaban las placas D1-D5 de la barra semanal (`.plate.done`). Se sincroniza
+    con `syncCardDone(cb)`, llamado en cada punto donde se pinta o restaura
+    el estado de un checkbox (carga inicial, click del usuario, render del
+    constructor personalizado, botón "Reiniciar progreso") — si se agrega un
+    lugar nuevo donde se setea `cb.checked` a mano, hay que llamar a
+    `syncCardDone(cb)` ahí también o la tarjeta no reflejará el estado.
 
 ## Decisiones de diseño (por qué se ve así)
 
